@@ -50,7 +50,7 @@ System for users to search for second-hand shoes and get updated recommendations
 
 #### Buyer-Seller Chat System
 In-built chat system for buyers and sellers to interact
-- In-app chat allows buyers and sellers to:
+- Chat allows buyers and sellers to:
   - Ask questions about listings
   - Discuss delivery options or payment methods
 
