@@ -19,7 +19,7 @@ Our project aims to create a platform for people to be able to source for second
 - People who are looking for an CONVENIENT place to buy/sell their shoes
 - People looking to REVAMP their shoes (through eg shoe makeovers)
 - People keen to be INVOLVED in sustainability efforts
-- People who wish to CONNECT with like-minded shoe-lover and enviornmental lovers
+- People who wish to CONNECT with like-minded shoe-lover and environmental lovers
 
 
 ### Features of the System
