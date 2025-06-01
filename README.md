@@ -5,9 +5,9 @@ Level of achievement: Apollo 11
 
 ## Table of contents
 - Formulation of project idea
-- features of the system
-- system design
-- development plan
+- Features of the system
+- System design
+- Development plan
 - How to others can deploy and test our website 
 
 ### Formulation of project idea
