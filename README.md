@@ -119,7 +119,7 @@ Community Forum
  **Stage 6:** [Milestone 3]
 Check through our website :) 
 
-### How to others can deploy and test your app
+### How others can deploy and test your app
 
 1. Create a virtual environment
 python -m venv venv
