@@ -9,3 +9,14 @@ Our project aims to create a platform for people to be able to source for second
 - development plan
 
 ### Formulation of project idea
+
+
+
+### Features of the System
+
+
+### System Design 
+
+### Development Plan
+
+
