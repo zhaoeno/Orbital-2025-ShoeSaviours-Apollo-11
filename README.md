@@ -26,7 +26,7 @@ Our project aims to create a platform for people to be able to source for second
 
 
 ### Features of the System
-Our app is an all-in-one platform for all services for sustainable shoe fashion community-building. Below are the key features:
+Our website is an all-in-one platform for all services for sustainable shoe fashion community-building. Below are the key features:
 
 #### Shoe Makeover Service
 - Users can send their worn-out or second-hand shoes for:
