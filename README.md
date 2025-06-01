@@ -8,7 +8,7 @@ Level of achievement: Apollo 11
 - features of the system
 - system design
 - development plan
-- How to others can deploy and test your app
+- How to others can deploy and test our website 
 
 ### Formulation of project idea
 #### Motivation 
@@ -121,7 +121,7 @@ Refer to section on “System Design”
  **Stage 6:** [Milestone 3]
 Check through our website :) 
 
-### How others can deploy and test your app
+### How others can deploy and test our website 
 
 1. Create a virtual environment
 python -m venv venv
