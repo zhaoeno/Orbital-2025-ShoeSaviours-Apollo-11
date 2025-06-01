@@ -1,4 +1,8 @@
 # shoeSaviours-
 Orbital 2025 :) 
 
-blah blah blah
+## Table of contents
+- Formulation of project idea
+- features of the system
+- system design
+- development plan
