@@ -6,6 +6,7 @@ Orbital 2025 :)
 - features of the system
 - system design
 - development plan
+- How to others can deploy and test your app
 
 ### Formulation of project idea
 #### Motivation 
@@ -67,20 +68,72 @@ In-built chat system for buyers and sellers to interact
   - Engage in discussions or ask questions.
 
 
-
-
-
-
-
-
-
-
-
-
-
-
 ### System Design 
+#### Frontend
+- **React**: Builds a responsive and interactive user interface using JavaScript
+- **HTML & CSS**: Used alongside React for page structure and styling
+- **Jinja2**: Flask’s templating engine for server-side rendering of HTML (e.g., using `{% extends %}` and `{{ variable }}`)
+
+#### Backend:
+- **Flask** (Python): Handles API routing, business logic, and communication with the database
+
+#### Database
+- **SQLite3**: Lightweight, file-based relational database system for storing user data, listings, and transactions
+
+#### Utilities
+- **Werkzeug**: Provides secure password hashing for user authentication
+- **Flask-Session**: Maintains user login sessions securely
+
+#### Machine Learning
+- **scikit-learn**: Powers the recommendation system 
+
 
 ### Development Plan
+#### Project objective (DONE)
+Refer to section on “Formulation of project idea”
+
+
+#### Outline of Tech stack (DONE)
+Refer to section on “System Design”
+
+#### Development plan:
+**Stage 1:** [Milestone 1]
+Login, Sign-up
+Error handling 
+Integrated frontend + backend 
+
+**Stage 2:** [Milestone 2]
+Shoe makeover service interface
+Second-hand shoe listing interface 
+
+**Stage 3:** [Milestone 2]
+Buyer-seller chat system
+5 Star-Rating system
+
+**Stage 4:** [Milestone 3]
+Content Moderation System
+
+**Stage 5:** [Milestone 3]
+Community Forum
+
+ **Stage 6:** [Milestone 3]
+Check through our website :) 
+
+### How to others can deploy and test your app
+
+1. Create a virtual environment
+python -m venv venv
+
+2. Activate Virtual environment
+.\venv\Scripts\Activate.ps1
+
+3. Install dependencies
+pip install -r requirements.txt
+
+4. Enter project directory
+cd project
+
+5. flask run
+
 
 
