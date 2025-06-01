@@ -135,7 +135,7 @@ pip install -r requirements.txt
 4. Enter project directory
 cd project
 
-5. flask run
+5. Flask run
 
 
 
