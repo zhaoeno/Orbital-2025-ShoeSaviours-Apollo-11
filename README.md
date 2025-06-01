@@ -100,23 +100,23 @@ Refer to section on “System Design”
 
 #### Development plan:
 **Stage 1:** [Milestone 1]
-Login, Sign-up
-Error handling 
-Integrated frontend + backend 
+- Login, Sign-up
+- Error handling 
+- Integrated frontend + backend 
 
 **Stage 2:** [Milestone 2]
-Shoe makeover service interface
-Second-hand shoe listing interface 
+- Shoe makeover service interface
+- Second-hand shoe listing interface 
 
 **Stage 3:** [Milestone 2]
-Buyer-seller chat system
-5 Star-Rating system
+- Buyer-seller chat system
+- 5 Star-Rating system
 
 **Stage 4:** [Milestone 3]
-Content Moderation System
+- Content Moderation System
 
 **Stage 5:** [Milestone 3]
-Community Forum
+- Community Forum
 
  **Stage 6:** [Milestone 3]
 Check through our website :) 
