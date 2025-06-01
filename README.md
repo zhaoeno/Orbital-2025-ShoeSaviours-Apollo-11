@@ -8,11 +8,11 @@ Level of achievement: Apollo 11
 - Features of the system
 - System design
 - Development plan
-- How to others can deploy and test our website 
+- How to others can deploy and test our web app  
 
 ### Formulation of project idea
 #### Motivation 
-In Singapore, there are many thrift stores selling second-hand clothing and bags. However, we noticed that there is a lack of attention on second-hand shoes. As huge fans of shoes with an unwavering determination to contribute to sustainability efforts, our team decided to come up with an website that encourages people to not throw away their shoes, but rather, utilise the features in the website to sell their pre-loved shoes to others, spice up their shoes and connect with like-minded sustainability shoe lovers. 
+In Singapore, there are many thrift stores selling second-hand clothing and bags. However, we noticed that there is a lack of attention on second-hand shoes. As huge fans of shoes with an unwavering determination to contribute to sustainability efforts, our team decided to come up with an web app that encourages people to not throw away their shoes, but rather, utilise the features in the web app to sell their pre-loved shoes to others, spice up their shoes and connect with like-minded sustainability shoe lovers. 
 
 #### Aim 
 Our project aims to create a platform for people to be able to source for second-hand shoes easily according to their taste and preferences, revamp and restyle their current shoes and communicate with other shoe lovers. 
@@ -26,7 +26,7 @@ Our project aims to create a platform for people to be able to source for second
 
 
 ### Features of the System
-Our website is an all-in-one platform for all services for sustainable shoe fashion community-building. Below are the key features:
+Our web app is an all-in-one platform for all services for sustainable shoe fashion community-building. Below are the key features:
 
 #### Shoe Makeover Service
 - Users can send their worn-out or second-hand shoes for:
@@ -119,9 +119,9 @@ Refer to section on “System Design”
 - Community Forum
 
  **Stage 6:** [Milestone 3]
-Check through our website :) 
+Check through our web app :) 
 
-### How others can deploy and test our website 
+### How others can deploy and test our web app 
 
 1. Create a virtual environment
 python -m venv venv
