@@ -24,20 +24,20 @@ Our project aims to create a platform for people to be able to source for second
 ### Features of the System
 Our app is an all-in-one platform for all services for sustainable shoe fashion community-building. Below are the key features:
 
-##### Shoe Makeover Service
+#### Shoe Makeover Service
 - Users can send their worn-out or second-hand shoes for:
    - Cleaning
    - Refurbishing (e.g. sole repairs, leather care)
    - Customisation (e.g. repainting, charm addition)
 - Users can search for makeover services or individual shoe service providers
 
-##### Second-Hand Shoe Listings
+#### Second-Hand Shoe Listings
 Simple interface for users to sell second-hand shoes
 - Sellers can specify shoe details such as:
   - Size, style,colour and brand
 - Listing include image uploads and brief descriptions
 
-##### Search and Recommendation System
+#### Search and Recommendation System
 System for users to search for second-hand shoes and get updated recommendations for their shoes
 - Users can search for shoes using filters based on:
   - Size, style,colour and brand
