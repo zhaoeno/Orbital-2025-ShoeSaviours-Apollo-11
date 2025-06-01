@@ -36,13 +36,13 @@ Our app is an all-in-one platform for all services for sustainable shoe fashion 
 #### Second-Hand Shoe Listings
 Simple interface for users to sell second-hand shoes
 - Sellers can specify shoe details such as:
-  - Size, style,colour and brand
+  - Size, style, colour and brand
 - Listing include image uploads and brief descriptions
 
 #### Search and Recommendation System
 System for users to search for second-hand shoes and get updated recommendations for their shoes
 - Users can search for shoes using filters based on:
-  - Size, style,colour and brand
+  - Size, style, colour and brand
 - A basic machine learning model may recommend shoes based on user behaviour and preferences.
 
 #### Buyer-Seller Chat System
