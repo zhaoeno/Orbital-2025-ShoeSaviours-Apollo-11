@@ -21,6 +21,7 @@ Our project aims to create a platform for people to be able to source for second
 - People who wish to CONNECT with like-minded shoe-lover and environmental lovers
 
 
+
 ### Features of the System
 Our app is an all-in-one platform for all services for sustainable shoe fashion community-building. Below are the key features:
 
@@ -30,6 +31,7 @@ Our app is an all-in-one platform for all services for sustainable shoe fashion 
    - Refurbishing (e.g. sole repairs, leather care)
    - Customisation (e.g. repainting, charm addition)
 - Users can search for makeover services or individual shoe service providers
+- Users can book slots for shoe makeover services 
 
 #### Second-Hand Shoe Listings
 Simple interface for users to sell second-hand shoes
@@ -42,6 +44,35 @@ System for users to search for second-hand shoes and get updated recommendations
 - Users can search for shoes using filters based on:
   - Size, style,colour and brand
 - A basic machine learning model may recommend shoes based on user behaviour and preferences.
+
+#### Buyer-Seller Chat System
+In-built chat system for buyers and sellers to interact
+- In-app chat allows buyers and sellers to:
+  - Ask questions about listings
+  - Discuss delivery options or payment methods
+
+#### 5 Star-Rating System
+- Buyers and sellers can rate each other after transactions.
+- Ratings are based on communication, delivery time, and product satisfaction.
+- Ratings help build credibility and trust in the community.
+
+#### Content Moderation System
+- Forum posts and chat messages are scanned for inappropriate language.
+- Inappropriate content is flagged and automatically removed
+- Repeat offenders will be blocked from using platform
+
+#### Community Forum
+- Users can
+  - Share photos, tips, and stories related to shoe sustainability.
+  - Engage in discussions or ask questions.
+
+
+
+
+
+
+
+
 
 
 
