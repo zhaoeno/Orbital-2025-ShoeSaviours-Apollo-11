@@ -1,6 +1,7 @@
 from flask import Blueprint, render_template, request, redirect, session, current_app
 from werkzeug.security import generate_password_hash, check_password_hash
 from helpers import apology, login_required
+from models import db, User
 
 auth_bp = Blueprint("auth", __name__)
 
@@ -10,18 +11,22 @@ auth_bp = Blueprint("auth", __name__)
 def register():
     #Check data user sent in
     if request.method == "POST":
-        db = current_app.get_db()
         username = request.form.get("username")
+        email = request.form.get ("email")
         password = request.form.get("password")
         confirmation = request.form.get("confirmation")
 
         #Check if all things fill in 
-        if not username or not password or not confirmation:
+        if not username or not email or not password or not confirmation:
             return apology("PLEASE FILL UP ALL BOXES!")
         
         #Check if the username is already taken
-        if db.execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone():
+        if User.query.filter_by(username=username).first():
             return apology("Username taken :(")
+        
+        #Check if email is already registered
+        if User.query.filter_by(email=email).first():
+            return apology("Email already registered!")
         
         #Password verification 
         if len(password) < 8 or len(password) > 20:
@@ -35,10 +40,10 @@ def register():
         if password != confirmation: 
             return apology("Password does not match confirmation")
         
-        hash = generate_password_hash(password)
-        db.execute("INSERT INTO users (username, hash) VALUES (?, ?)", (username, hash))
-        db.commit()
-        db.close()
+        password_hash = generate_password_hash(password)
+        new_user = User(username=username, email=email, password_hash=password_hash)
+        db.session.add(new_user)
+        db.session.commit()
 
         #Redirect to login page
         return redirect("/login")
@@ -54,7 +59,6 @@ def login():
     session.clear()
     #POST
     if request.method == "POST":
-        db = current_app.get_db()
         username = request.form.get("username")
         password = request.form.get("password")
 
@@ -62,15 +66,16 @@ def login():
         if not username or not password:
             return apology("PLEASE FILL IN ALL BOXES!")
         
-        #Check if username exists 
-        user = db.execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone()
+        #Check if user exists
+        user = User.query.filter_by(username=username).first()
+
         if not user:
             return apology("Account does not exist")
         
-        if not check_password_hash(user["hash"], password):
+        if not check_password_hash(user.password_hash, password):
             return apology("Wrong password")
-
-        session["user_id"] = user["id"]
+        
+        session["user_id"] = user.id
         return redirect("/")
     
     #GET
@@ -87,7 +92,6 @@ def logout():
 @auth_bp.route("/change", methods=["GET", "POST"])
 def change():
     if request.method == "POST":
-        db = current_app.get_db()
         username = request.form.get("username")
         password = request.form.get("password")
         confirmation = request.form.get("confirmation")
@@ -96,7 +100,8 @@ def change():
         if not username or not password or not confirmation:
             return apology("PLEASE FILL IN ALL BOXES")
         
-        user = db.execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone()
+        #Check if user exists
+        user = User.query.filter_by(username=username).first()        
         if not user:
             return apology("Account does not exist")
 
@@ -113,10 +118,9 @@ def change():
             return apology("Password does not match confirmation")
         
         #Do all of the updating 
-        hash = generate_password_hash(password)
-        db.execute("UPDATE users SET hash = ? WHERE username = ?", (hash, username))
-        db.commit()
-        db.close()
+        password_hash = generate_password_hash(password)
+        user.password_hash = password_hash
+        db.session.commit()
 
         #Return login
         return render_template("login.html")
