@@ -1,0 +1,32 @@
+<!-- create search function and also filter-->
+<form method="get" action="{{url_for('shoe_marketplace')}}">
+    <input name="q" placeholder = "Search shoe" type="text" value="{{request.args.get('q', '')}}">
+
+    <!-- filter for price. NOTE: if have time, try changing into slider instead? -->
+    <select name="price">
+        <option value = "">All</option>
+        <option value="Below $50">Below $50</option>
+        <option value="Below $100">Below $100</option>
+        <option value="Below $500">Below $500</option>
+        <option value="Above $700">Above $700</option>
+    </select>
+    <button type="submit">Enter</button>
+</form>
+
+{% extends "layout.html" %}
+
+{% block main%}
+    <h1>Shoe Marketplace</h1>
+    <div class="marketplace">
+        {% for shoe in shoes%}
+            <div class="specific-listing">
+                <img class ="shoe-image" src="{{url_for('static', filename='images/' ~shoe.image)}}" alt="{{shoe.name}}">
+            <h3>{{shoe.type}}</h3>
+            <p>${{shoe.price}}</p>
+            <button>Add to cart!</button>
+            </div>
+        {% endfor %}
+
+    </div>
+{%endblock%}
+

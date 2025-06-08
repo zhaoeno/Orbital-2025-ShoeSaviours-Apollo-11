@@ -1,0 +1,39 @@
+
+body{
+  .header {
+    background-color: purple;
+    color: #fff;
+    margin-bottom: 2rem;
+    padding: 2rem 1rem;
+    text-align: center;
+}
+}
+
+.custom-border {
+  border-width: 2px;
+  border-color: black;
+  border-style: solid;
+}
+
+
+/*for shoe image in marketplace*/
+.shoe-image {
+  width: 100px;
+  height: 100px;
+  object-fit: cover;
+}
+
+
+/*styling for the marketplace interface */
+.marketplace {
+  display: flex; /* side by side listing */
+  justify-content: center;
+  flex-wrap: wrap; /*for space between rows*/
+  padding: 15px;
+  font-size: 1rem
+}
+
+.specific-listing {
+    font-size: 0.9rem;
+    margin: 15px
+}
