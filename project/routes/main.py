@@ -7,14 +7,9 @@ main_bp = Blueprint("main", __name__)
 def homepage():
     return render_template("homepage.html")
 
-@main_bp.route("/shoe_marketplace")
-@login_required
-def shoemarketplace():
-    return render_template("placeholder.html")
-
 @main_bp.route("/shoe_makeover")
 @login_required
-def shoemakeover():
+def shoe_makeover():
     return render_template("placeholder.html")
 
 @main_bp.route("/profile")
@@ -26,3 +21,15 @@ def profile():
 @login_required
 def community_feature():
     return render_template("placeholder.html")
+
+
+#create for shoe marketplace route
+@main_bp.route("/shoe_marketplace")
+#will have to subsequently implement how to allow ppl to post their listings here 
+def shoe_marketplace():
+    shoes = [
+        {"type": "Sneakers", "price": 100, "image": "sneakers.jpg"},
+        {"type": "Professional", "price": 500, "image": "professional.jpg"},
+        {"type": "Sandals", "price": 50, "image": "sandals.jpeg"}
+    ]
+    return render_template("shoe_marketplace.html", shoes=shoes)

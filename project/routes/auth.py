@@ -90,7 +90,7 @@ def logout():
     return redirect("/")
 
 @auth_bp.route("/change", methods=["GET", "POST"])
-def change():
+def change_password():
     if request.method == "POST":
         username = request.form.get("username")
         password = request.form.get("password")

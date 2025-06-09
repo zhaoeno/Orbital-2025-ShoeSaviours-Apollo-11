@@ -1,0 +1,31 @@
+{% extends "layout.html" %}
+
+{% block main %}
+    <h1>Shoe Marketplace</h1>
+    <form method="get" action="{{ url_for('main.shoe_marketplace') }}">
+        <input name="q" placeholder="Search shoe" type="text" value="{{ request.args.get('q', '') }}">
+
+        <!-- filter for price -->
+        <select name="price">
+            <option value="" {% if request.args.get('price') == "" %}selected{% endif %}>All</option>
+            <option value="Below $50" {% if request.args.get('price') == "Below $50" %}selected{% endif %}>Below $50</option>
+            <option value="Below $100" {% if request.args.get('price') == "Below $100" %}selected{% endif %}>Below $100</option>
+            <option value="Below $500" {% if request.args.get('price') == "Below $500" %}selected{% endif %}>Below $500</option>
+            <option value="Above $700" {% if request.args.get('price') == "Above $700" %}selected{% endif %}>Above $700</option>
+        </select>
+        <button type="submit">Enter</button>
+    </form>
+
+    <div class="marketplace">
+        {% for shoe in shoes %}
+            <div class="specific-listing">
+                <img class="shoe-image" src="{{ url_for('static', filename='images/' ~ shoe.image) }}" alt="{{ shoe.type }}">
+                <h3>{{ shoe.type }}</h3>
+                <p>${{ shoe.price }}</p>
+                <button>Add to cart!</button>
+            </div>
+        {% else %}
+            <p>No shoes found.</p>
+        {% endfor %}
+    </div>
+{% endblock %}
