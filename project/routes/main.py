@@ -1,5 +1,9 @@
-from flask import Blueprint, render_template
-from helpers import login_required
+import os
+from flask import Blueprint, request, redirect, url_for, render_template, flash, current_app
+from helpers import allowed_file
+from flask_login import login_required, current_user
+from werkzeug.utils import secure_filename
+from models import db
 
 main_bp = Blueprint("main", __name__)
 
@@ -15,7 +19,31 @@ def shoe_makeover():
 @main_bp.route("/profile")
 @login_required
 def profile():
-    return render_template("placeholder.html")
+    user = current_user
+    return render_template("profile.html", user=user)
+
+@main_bp.route("/edit_profile", methods=["GET", "POST"])
+@login_required
+def edit_profile():
+    if request.method == "POST":
+        current_user.email = request.form.get('email')
+        current_user.bio = request.form.get('bio')
+
+        file = request.files.get('profile_pic')
+        if file and allowed_file(file.filename):
+            filename = secure_filename(file.filename)
+            upload_folder = current_app.config.get('UPLOAD_FOLDER', 'static/profile_pics')
+            filepath = os.path.join(upload_folder, filename)
+            file.save(filepath)
+            current_user.profile_pic = filename
+
+        db.session.commit()
+        flash("Profile updated successfully!")
+        return redirect(url_for("main.profile"))
+
+    return render_template("edit_profile.html")
+
+
 
 @main_bp.route("/community_feature")
 @login_required

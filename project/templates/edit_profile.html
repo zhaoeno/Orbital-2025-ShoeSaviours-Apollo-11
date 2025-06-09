@@ -1,0 +1,28 @@
+{% extends "layout.html" %}
+
+{% block title %}
+    Edit Profile
+{% endblock %}
+
+{% block main %}
+<!-- UGLY but will clean up tmr sleepy-->
+<form action="/edit_profile" method="post">
+   <div class="mb-2">
+        <label>Email:</label>
+        <input type="email" name="email" value="{{ current_user.email }}" required>
+   </div> 
+
+   <div class="mb-2">
+        <label>Bio:</label>
+        <textarea name="bio" rows="4">{{ current_user.bio }}</textarea>
+   </div>
+
+   <div class="mb-2">
+        <label>Profile Picture:</label>
+        <input type="file" name="profile_pic">
+   </div>
+  
+  <button type="submit">Update Profile</button>
+</form>
+
+{% endblock %}

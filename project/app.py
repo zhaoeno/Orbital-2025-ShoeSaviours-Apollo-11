@@ -2,7 +2,9 @@ import os
 from flask import Flask
 from flask_session import Session
 from flask_migrate import Migrate
-from models import db
+from flask_login import LoginManager 
+from models import db, User
+
 
 def create_app():
     app = Flask(__name__)
@@ -15,10 +17,20 @@ def create_app():
     # Configure database
     app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///shoeSaviours.db"
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+    app.config['UPLOAD_FOLDER'] = os.path.join(app.root_path, 'static/profile_pics')
 
     # Initialise extensions
     db.init_app(app)
     Migrate(app, db)
+
+    # Initialize Flask-Login
+    login_manager = LoginManager()
+    login_manager.login_view = "auth.login"  
+    login_manager.init_app(app)
+
+    @login_manager.user_loader
+    def load_user(user_id):
+        return User.query.get(int(user_id))
 
     @app.after_request
     def after_request(response):

@@ -1,7 +1,8 @@
-from flask import Blueprint, render_template, request, redirect, session, current_app
+from flask import Blueprint, render_template, request, redirect, url_for
 from werkzeug.security import generate_password_hash, check_password_hash
-from helpers import apology, login_required
+from helpers import apology
 from models import db, User
+from flask_login import login_user, logout_user, login_required, current_user
 
 auth_bp = Blueprint("auth", __name__)
 
@@ -55,8 +56,6 @@ def register():
 #Login route
 @auth_bp.route("/login", methods=["GET", "POST"])
 def login():
-    #Clear any old running sessions 
-    session.clear()
     #POST
     if request.method == "POST":
         username = request.form.get("username")
@@ -75,7 +74,7 @@ def login():
         if not check_password_hash(user.password_hash, password):
             return apology("Wrong password")
         
-        session["user_id"] = user.id
+        login_user(user)
         return redirect("/")
     
     #GET
@@ -86,7 +85,7 @@ def login():
 @auth_bp.route("/logout")
 @login_required
 def logout():
-    session.clear()
+    logout_user()
     return redirect("/")
 
 @auth_bp.route("/change", methods=["GET", "POST"])
