@@ -1,28 +1,73 @@
-<Title>{{vendor_info.vendor}}</Title>
+<title>{{vendor_info.vendor}}</title>
 
-{% if section in vendor_info.sections%}
-    <h1>{{vendor_info.sections[section].title}}</h1>
-    <p>{{vendor_info.sections[section].details | safe}}</p>
 
-{% else %}
-<p>Sorry, section not found :/</p>
+<!--the flash successful pg-->
+{% with messages = get_flashed_messages() %}
+    {% if messages %}
+
+    <!-- sucess message box and green background -->
+    <div class="alert alert-success">
+        {% for m in messages%}
+            {{m}}
+        {%endfor%}
+    </div>
+    {%endif%}
+{%endwith%}
+
+{% if section=="cleaning"%}
+    <!-- cleaning services + booking button -->
+    {% for service in vendor_info.sections.cleaning.details %}
+        <div style="display: flex; align-items: center; justify-content: flex-start; margin-bottom:16px;">
+            <div style="flex-grow:0; font-size: 16px; margin-right: 16px;">
+                {{service.shoe}} {{service.price}}
+            </div>
+        <a class="btn btn-primary select-service-btn"
+                href="{{url_for('main.submit_booking')}}?service_name={{service.shoe|urlencode}}">
+            Book Slot
+        </a>
+        </div>
+    {% endfor %}
+
+{% if section=="design"%}
+    <!-- design services + booking button -->
+    {% for design in vendor_info.sections.design.details %}
+        <div style="display: flex; align-items: center; justify-content: flex-start; margin-bottom:16px;">
+            <div style="flex-grow:0; font-size: 16px; margin-right: 16px;">
+                {{service.shoe}} {{service.price}}
+            </div>
+        <a class="btn btn-primary select-service-btn"
+                href="{{url_for('main.submit_booking')}}?service_name={{service.shoe|urlencode}}">
+            Book Slot
+        </a>
+        </div>
+    {% endfor %}
 
 {% endif %}
 
-<!--
-{#
- This is if i want to put to different links. But think more effective to put in diff sections 
-{% if section == "cleaning"%}
-    <h1>Cleaning Service Details</h1>
 
-{% if section == "design"%}
-    <h1>Designing your shoes Service Details</h1>
+<!--to do the booking-->
+<form id="book-form" action="/submit_booking" method="POST">
+    <input type="hidden" name="service_name" id="service_name">
+
+    <label for="date">Select date:</label>
+    <input type="date" name="date" id="date" class="form-control" required>
+
+    <label for="time">Select timeslot</label>
+    <input type="time" name="time" id="time" class="form-control" required>
+
+    <button type="submit" class="btn btn-success">Submit Booking</button>
+
+</form>
 
 
-{% if section == "book service"}
-    <h1>Book Service Here</h1>
+<script>
+    document.querySelectorAll('.select-service-btn').ForEach(button=> {
+        button.addEventListener('click', () => {
+            const serviceName = button.getAttribute('data-service-name');
+            document.getElementById('service_name').value=serviceName;
+        })
+    })
 
 
-{% endif %}
-#}
--->
+
+

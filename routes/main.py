@@ -13,7 +13,7 @@ def homepage():
     return render_template("homepage.html")
 
 
-#for shoe makeover [edited this 12 june]
+#for shoe makeover [edited this 12,14,15 june]
 
 #storing the service_vendors we support 
 service_vendors = [
@@ -46,6 +46,8 @@ service_vendors = [
     
 ]
 
+
+#showmakeover pg 
 @main_bp.route("/shoe_makeover")
 def shoe_makeover():
     return render_template("shoe_makeover.html", service_vendors=service_vendors)
@@ -66,7 +68,18 @@ def vendor_info(vendor_id):
         section = request.args.get("section", "cleaning") #default cleaning 
         return render_template("vendor_info.html", vendor_info=vendor_info, section=section)
 
+#for the booking slot
+@main_bp.route("/submit_booking", methods=["POST"])
+def submit_booking():
+    service_name = request.form["service_name"]
+    date=request.form["date"]
+    time=request.form["time"]
 
+    #need to store to database
+
+    #submission successful 
+    flash("Thank you for booking!")
+    return redirect(url_for("main.shoe_makeover"))
 
 @main_bp.route("/profile")
 @login_required
