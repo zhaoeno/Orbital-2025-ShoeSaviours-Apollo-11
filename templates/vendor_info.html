@@ -1,0 +1,28 @@
+<Title>{{vendor_info.vendor}}</Title>
+
+{% if section in vendor_info.sections%}
+    <h1>{{vendor_info.sections[section].title}}</h1>
+    <p>{{vendor_info.sections[section].details | safe}}</p>
+
+{% else %}
+<p>Sorry, section not found :/</p>
+
+{% endif %}
+
+<!--
+{#
+ This is if i want to put to different links. But think more effective to put in diff sections 
+{% if section == "cleaning"%}
+    <h1>Cleaning Service Details</h1>
+
+{% if section == "design"%}
+    <h1>Designing your shoes Service Details</h1>
+
+
+{% if section == "book service"}
+    <h1>Book Service Here</h1>
+
+
+{% endif %}
+#}
+-->
