@@ -1,73 +1,99 @@
 <title>{{vendor_info.vendor}}</title>
 
 
-<!--the flash successful pg-->
-{% with messages = get_flashed_messages() %}
-    {% if messages %}
-
-    <!-- sucess message box and green background -->
-    <div class="alert alert-success">
-        {% for m in messages%}
-            {{m}}
-        {%endfor%}
-    </div>
-    {%endif%}
-{%endwith%}
-
+<!--cleaning section-->
 {% if section=="cleaning"%}
-    <!-- cleaning services + booking button -->
-    {% for service in vendor_info.sections.cleaning.details %}
-        <div style="display: flex; align-items: center; justify-content: flex-start; margin-bottom:16px;">
-            <div style="flex-grow:0; font-size: 16px; margin-right: 16px;">
-                {{service.shoe}} {{service.price}}
-            </div>
-        <a class="btn btn-primary select-service-btn"
-                href="{{url_for('main.submit_booking')}}?service_name={{service.shoe|urlencode}}">
-            Book Slot
-        </a>
-        </div>
-    {% endfor %}
+    <h1>{{vendor_info.sections.cleaning.title}}</h1>
+    
+    {% if vendor_info.sections.cleaning.details is string %} <!--if no such service-->
+        <p>{{vendor_info.sections.cleaning.details}}</p>
+    
 
-{% if section=="design"%}
-    <!-- design services + booking button -->
-    {% for design in vendor_info.sections.design.details %}
-        <div style="display: flex; align-items: center; justify-content: flex-start; margin-bottom:16px;">
+    {% else %} <!-- cleaning services + booking button -->
+        {% for service in vendor_info.sections.cleaning.details %}
+            <div style="display: flex; align-items: center; justify-content: flex-start; margin-bottom:16px;">
             <div style="flex-grow:0; font-size: 16px; margin-right: 16px;">
-                {{service.shoe}} {{service.price}}
+                {{service.servicetype}} {{service.price}}
             </div>
-        <a class="btn btn-primary select-service-btn"
-                href="{{url_for('main.submit_booking')}}?service_name={{service.shoe|urlencode}}">
-            Book Slot
-        </a>
-        </div>
-    {% endfor %}
-
+            <a class="btn btn-primary" href="{{url_for('main.vendor_info', vendor_id=vendor_info.id, section='book service', service_name=service.servicetype|urlencode)}}">
+                Book Slot
+            </a>
+            </div>
+        {% endfor %}
+    {% endif %}
 {% endif %}
+    
+<!--design section-->
+{% if section=="design"%}
+
+    <h1>{{vendor_info.sections.design.title}}</h1>
+
+    {% if vendor_info.sections.design.details is string %} <!--if no such service-->
+        <p>{{vendor_info.sections.design.details}}</p>
+    
+
+    {% else %} <!-- design services + booking button -->
+        {% for service in vendor_info.sections.design.details %}
+            <div style="display: flex; align-items: center; justify-content: flex-start; margin-bottom:16px;">
+            <div style="flex-grow:0; font-size: 16px; margin-right: 16px;">
+                {{service.servicetype}} {{service.price}}
+            </div>
+            <a class="btn btn-primary" href="{{url_for('main.vendor_info', vendor_id=vendor_info.id, section='book service', service_name=service.servicetype|urlencode)}}">
+                Book Slot
+            </a>
+            </div>
+        {% endfor %}
+    {% endif %}
+{% endif %} 
+    
 
 
-<!--to do the booking-->
-<form id="book-form" action="/submit_booking" method="POST">
-    <input type="hidden" name="service_name" id="service_name">
+<!--booking section-->
+{% if section=="book service"%}
 
-    <label for="date">Select date:</label>
-    <input type="date" name="date" id="date" class="form-control" required>
+    <p><strong>Book service:</strong></p>
 
-    <label for="time">Select timeslot</label>
-    <input type="time" name="time" id="time" class="form-control" required>
+    <form action="{{url_for('main.submit_booking')}}" method="POST">
 
-    <button type="submit" class="btn btn-success">Submit Booking</button>
+        <!--store to know which vendor book from-->
+        <input type="hidden" name="vendor_id" value="{{vendor_info.id}}">
 
-</form>
+        <!--select service-->
+        <label for="service_name">Select service:</label>
+        <select name="service_name" class="form-control" required>
 
+            {# cleaning service list #}
+            {% if vendor_info.sections.cleaning.details is not string%}
+                {% for service in vendor_info.sections.cleaning.details %}
+                    <option value="{{service.servicetype}}">
+                        {{service.servicetype}} {{service.price}}
+                    </option>
+                {% endfor %}
+            {% endif %}
 
-<script>
-    document.querySelectorAll('.select-service-btn').ForEach(button=> {
-        button.addEventListener('click', () => {
-            const serviceName = button.getAttribute('data-service-name');
-            document.getElementById('service_name').value=serviceName;
-        })
-    })
+            {# design service list #}
+            {% if vendor_info.sections.design.details is not string%}
+                {% for service in vendor_info.sections.design.details %}
+                    <option value="{{service.servicetype}}">
+                        {{service.servicetype}} {{service.price}}
+                    </option>
+                {% endfor %}
+            {% endif %}
 
+        </select>
+
+        <!--select date-->
+        <label for="date">Select date:</label>
+        <input type="date" name="date" class="form-control" required>
+
+        <!--select time-->
+        <label for="time">Select time:</label>
+        <input type="time" name="time" class="form-control" required>
+
+        <button type="submit" class="btn btn-success">Submit</button>
+
+    </form>
+{% endif %}
 
 
 

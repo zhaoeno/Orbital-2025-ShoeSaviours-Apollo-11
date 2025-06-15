@@ -25,24 +25,50 @@ service_vendors = [
         "cleaning": {
             "title": "Cleaning Service Details",
             "details": [
-                {"shoe": "Sneakers/Sports shoes", "price": "$25"}, 
-                {"shoe": "Leather shoes (Leather wash)", "price": "$35"}, 
-                {"shoe": "Branded shoes (Special care)", "price": "$50"},
-                {"shoe": "Boots/Winter shoes (Boots care)", "price": "$50"},
+                {"servicetype": "Sneakers/Sports shoes", "price": "$25"}, 
+                {"servicetype": "Leather shoes (Leather wash)", "price": "$35"}, 
+                {"servicetype": "Branded shoes (Special care)", "price": "$50"},
+                {"servicetype": "Boots/Winter shoes (Boots care)", "price": "$50"},
             ] 
         },
 
         "design": {
             "title": "Design Service Details",
-            "details": "We currently do not offer service to design your own shoes :)"
+            "details": "Sorry! We currently do not offer service to design your own shoes"
         },
 
         "book service": {
             "title": "Book Service NOW",
-            "details": "fill in for google calendar later" 
+            "details": "Choose service and book slot here" 
         }
     }
      },
+    
+    {"id": 2, 
+    "vendor": "Artistra Studio", 
+    "bio": "Artistra Studio is Singapore’s first art jamming studio specializing in guided Sneakers Art Jamming. Join us for a fun, therapeutic experience that lets you unleash your creativity while crafting wearable art!", 
+    "logo": "shoe service vendor/Artistra Studio logo.jpg",
+    "sections": {
+        "cleaning": {
+            "title": "Cleaning Service Details",
+            "details": "Sorry! We currently do not offer service to clean your shoes"
+        },
+
+        "design": {
+            "title": "Design Service Details",
+            "details": [
+                {"servicetype": "Bring Your Own Sneakers Package", "price": "$40 for 2 hours"}, 
+                {"servicetype": "Bring Your Own Sneakers Package", "price": "$50 for 3 hours"}, 
+            ] 
+        },
+
+        "book service": {
+            "title": "Book Service NOW",
+            "details": "Choose service and book slot here" 
+        }
+    }
+     },
+
     
 ]
 
@@ -66,7 +92,8 @@ def vendor_info(vendor_id):
 
     else:
         section = request.args.get("section", "cleaning") #default cleaning 
-        return render_template("vendor_info.html", vendor_info=vendor_info, section=section)
+        service_name = request.args.get("service_name", "")
+        return render_template("vendor_info.html", vendor_info=vendor_info, section=section, service_name=service_name)
 
 #for the booking slot
 @main_bp.route("/submit_booking", methods=["POST"])
@@ -74,12 +101,12 @@ def submit_booking():
     service_name = request.form["service_name"]
     date=request.form["date"]
     time=request.form["time"]
+    vendor_id=request.form["vendor_id"]
 
     #need to store to database
 
     #submission successful 
-    flash("Thank you for booking!")
-    return redirect(url_for("main.shoe_makeover"))
+    return render_template("thanku.html")
 
 @main_bp.route("/profile")
 @login_required
