@@ -13,3 +13,22 @@ class User(db.Model, UserMixin):
     #Ensure that no reviews != 0 to not make users look bad 
     rating_score = db.Column(db.Float, nullable=True, default=None)
 
+
+#Shoe listng class
+class ShoeList(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(120), nullable=False)
+    brand = db.Column(db.String(100), nullable=False)
+    price = db.Column(db.Float, nullable=False)
+    size = db.Column(db.Float, nullable=False) #Filter for size
+    size_system = db.Column(db.String(10), nullable=False)  # US, UK, EU etc.
+    condition = db.Column(db.String(50), nullable=False)
+    shoe_type = db.Column(db.String(50), nullable=False) #Filter for shoe type
+    audience = db.Column(db.String(20), nullable=False) #M, W, Kids, Unisex 
+    image_filename = db.Column(db.String(255), nullable=False)
+
+
+    #Establish relationship between shoe listing and user
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    user = db.relationship('User', backref='shoes')
+

@@ -1,9 +1,9 @@
 import os
 from flask import Blueprint, request, redirect, url_for, render_template, flash, current_app
-from helpers import allowed_file
+from helpers import allowed_file, apology
 from flask_login import login_required, current_user
 from werkzeug.utils import secure_filename
-from models import db
+from models import db, ShoeList
 
 main_bp = Blueprint("main", __name__)
 
@@ -44,20 +44,110 @@ def edit_profile():
     return render_template("edit_profile.html")
 
 
-
 @main_bp.route("/community_feature")
 @login_required
 def community_feature():
     return render_template("placeholder.html")
 
+#Upload shoes 
+@main_bp.route("/upload_shoe", methods=["GET", "POST"])
+@login_required
+def upload_shoe():
+    #POST request
+    if request.method == "POST":
+        name = request.form.get("name")
+        brand = request.form.get("brand")
+        price = request.form.get("price")
+        size = request.form.get("size")
+        size_system = request.form.get("size_system")
+        condition = request.form.get("condition")
+        shoe_type = request.form.get("shoe_type")
+        audience = request.form.get("audience")
+        file = request.files.get("image")
+
+        # Validate inputs 
+        if not all([name, brand, price, size, size_system, condition, shoe_type, audience]):
+            flash("Please fill all fields.", "danger")
+            return redirect(url_for("main.upload_shoe"))
+
+        if not file or file.filename == "":
+            flash("Please upload an image.", "danger")
+            return redirect(url_for("main.upload_shoe"))
+        
+        if not allowed_file(file.filename):
+            flash("File type not allowed. Please upload an image file (png, jpg, jpeg, gif).", "danger")
+            return redirect(url_for("main.upload_shoe"))
+
+        filename = secure_filename(file.filename)
+        save_path = os.path.join("static/shoe_uploads", filename)
+
+
+        try:
+            file.save(save_path)
+        except Exception as e:
+            return apology("Failed to Save...")
+
+        # Save to database
+        new_shoe = ShoeList(
+            name=name,
+            brand=brand,
+            price=price,
+            size=float(size),
+            size_system=size_system,
+            condition=condition,
+            shoe_type=shoe_type,
+            audience=audience,
+            image_filename=filename,
+            user_id=current_user.id
+        )
+        db.session.add(new_shoe)
+        db.session.commit()
+
+        flash("Shoe listed successfully!", "success")
+        return redirect(url_for("main.shoe_marketplace"))
+
+    #Get request
+    return render_template("upload_shoe.html")
 
 #create for shoe marketplace route
 @main_bp.route("/shoe_marketplace")
-#will have to subsequently implement how to allow ppl to post their listings here 
+@login_required
 def shoe_marketplace():
-    shoes = [
-        {"type": "Sneakers", "price": 100, "image": "sneakers.jpg"},
-        {"type": "Professional", "price": 500, "image": "professional.jpg"},
-        {"type": "Sandals", "price": 50, "image": "sandals.jpeg"}
-    ]
-    return render_template("shoe_marketplace.html", shoes=shoes)
+    # Get filters from query string
+    price_filter = request.args.get('price')
+    size = request.args.get('size')
+    size_system = request.args.get('size_system')
+    condition = request.args.get('condition')
+    shoe_type = request.args.get('shoe_type')
+    audience = request.args.get('audience')
+    query = ShoeList.query
+
+
+    if price_filter:
+        if price_filter == 'Below 50':
+            query = query.filter(ShoeList.price < 50)
+        elif price_filter == 'Below 100':
+            query = query.filter(ShoeList.price < 100)
+        elif price_filter == 'Below 500':
+            query = query.filter(ShoeList.price < 500)
+        elif price_filter == 'Above 700':
+            query = query.filter(ShoeList.price > 700)
+
+    if size:
+        query = query.filter(ShoeList.size == float(size))
+
+    if size_system:
+        query = query.filter(ShoeList.size_system == size_system)
+
+    if condition:
+        query = query.filter(ShoeList.condition == condition)
+
+    if shoe_type:
+        query = query.filter(ShoeList.shoe_type == shoe_type)
+
+    if audience:
+        query = query.filter(ShoeList.audience == audience)
+
+    shoes = query.all()
+
+    return render_template("shoe_marketplace.html", shoes=shoes, filters=request.args)

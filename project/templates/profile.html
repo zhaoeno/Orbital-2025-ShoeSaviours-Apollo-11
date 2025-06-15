@@ -5,16 +5,31 @@
 {% endblock %}
 
 {% block main %}
-    <h1>You are {{ user.username }}!</h1>
+<div class="container mt-5" style="max-width: 600px;">
+    <div class="card shadow p-4">
+        <div class="text-center">
+            <h2 class="mb-3">Hello, {{ user.username }}!</h2>
 
-    <p><img src="{{ url_for('static', filename='profile_pics/' + (user.profile_pic or 'default.png')) }}" alt="Profile Picture" width="150" /></p>
+            <img src="{{ url_for('static', filename='profile_pics/' + (user.profile_pic or 'default.png')) }}" 
+                 alt="Profile Picture" 
+                 class="rounded-circle mb-4 mx-auto d-block"
+                 width="150" 
+                 height="150"
+                 style="object-fit: cover;">
+        </div>
 
-    <p><b>Email:</b> {{ user.email }}</p>
-    <p><b>Bio:</b> {{ user.bio or "No bio yet." }}</p>
-    <p><b>Rating Score:</b> {{ user.rating_score if user.rating_score is not none else "No ratings yet." }}</p>
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item"><strong>Email:</strong> {{ user.email }}</li>
+            <li class="list-group-item"><strong>Bio:</strong> {{ user.bio or "No bio yet." }}</li>
+            <li class="list-group-item"><strong>Rating Score:</strong> 
+                {{ user.rating_score if user.rating_score is not none else "No ratings yet." }}
+            </li>
+        </ul>
 
-    <p>
-      <a href="{{ url_for('main.edit_profile') }}" class="btn btn-primary">Edit Profile</a>
-    </p>
-
+        <div class="text-center mt-4">
+            <a href="{{ url_for('main.edit_profile') }}" class="btn btn-primary w-100">Edit Profile</a>
+        </div>
+    </div>
+</div>
 {% endblock %}
+

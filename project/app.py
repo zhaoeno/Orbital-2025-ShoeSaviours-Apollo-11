@@ -2,12 +2,14 @@ import os
 from flask import Flask
 from flask_session import Session
 from flask_migrate import Migrate
-from flask_login import LoginManager 
+from flask_login import LoginManager
 from models import db, User
-
 
 def create_app():
     app = Flask(__name__)
+
+    # Secret key for sessions
+    app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY") or "dev_secret_key_change_this"
 
     # Configure session
     app.config["SESSION_PERMANENT"] = False
@@ -25,7 +27,7 @@ def create_app():
 
     # Initialize Flask-Login
     login_manager = LoginManager()
-    login_manager.login_view = "auth.login"  
+    login_manager.login_view = "auth.login"
     login_manager.init_app(app)
 
     @login_manager.user_loader
@@ -47,6 +49,3 @@ def create_app():
 
     return app
 
-if __name__ == "__main__":
-    app = create_app()
-    app.run(debug=True)
