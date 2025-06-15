@@ -44,10 +44,13 @@ def edit_profile():
     return render_template("edit_profile.html")
 
 
-@main_bp.route("/community_feature")
+##Shoe listing for users
+@main_bp.route("/user_listings")
+#Only GET method allowed
 @login_required
-def community_feature():
-    return render_template("placeholder.html")
+def user_listings():
+    shoes = ShoeList.query.filter_by(user_id=current_user.id).all()
+    return render_template("user_listings.html", shoes=shoes)
 
 #Upload shoes 
 @main_bp.route("/upload_shoe", methods=["GET", "POST"])
@@ -81,7 +84,6 @@ def upload_shoe():
         filename = secure_filename(file.filename)
         save_path = os.path.join("static/shoe_uploads", filename)
 
-
         try:
             file.save(save_path)
         except Exception as e:
@@ -108,6 +110,65 @@ def upload_shoe():
 
     #Get request
     return render_template("upload_shoe.html")
+
+
+@main_bp.route("/edit_listings/<int:shoe_id>", methods=["GET", "POST"])
+@login_required
+def edit_listings(shoe_id):
+    shoe = ShoeList.query.get_or_404(shoe_id)
+
+    #Check if user have access
+    if shoe.user_id != current_user.id:
+        return apology("You are not authorized to edit this listing.", "danger")
+
+    #Edit listing by POST
+    if request.method == "POST":
+        shoe.name = request.form.get("name")
+        shoe.brand = request.form.get("brand")
+        shoe.price = float(request.form.get("price"))
+        shoe.size = float(request.form.get("size"))    
+        shoe.size_system = request.form.get("size_system")
+        shoe.condition = request.form.get("condition")
+        shoe.shoe_type = request.form.get("shoe_type")
+        shoe.audience = request.form.get("audience")
+
+        file = request.files.get("image")
+
+        if file and file.filename != "":
+            if not allowed_file(file.filename):
+                flash("Please upload an image file (png, jpg, jpeg, gif).", "danger")
+                return redirect(url_for("main.edit_listings", shoe_id=shoe_id))
+
+            filename = secure_filename(file.filename)
+            upload_folder = os.path.join(current_app.root_path, 'static/shoe_uploads')
+            os.makedirs(upload_folder, exist_ok=True)
+            file.save(os.path.join(upload_folder, filename))
+            shoe.image_filename = filename
+
+        db.session.commit()
+        flash("Listing updated successfully!", "success")
+        return redirect(url_for("main.user_listings"))
+
+    # If GET
+    return render_template("edit_listings.html", shoe=shoe)
+
+
+@main_bp.route("/delete_listings/<int:shoe_id>", methods=["POST"])
+@login_required
+def delete_listings(shoe_id):
+    shoe = ShoeList.query.get_or_404(shoe_id)
+
+    # Ensure only the owner can delete
+    if shoe.user_id != current_user.id:
+        flash("Unauthorized access", "danger")
+        return redirect(url_for("main.user_listings"))
+
+    db.session.delete(shoe)
+    db.session.commit()
+    flash("Listing deleted successfully", "success")
+    return redirect(url_for("main.user_listings"))
+
+
 
 #create for shoe marketplace route
 @main_bp.route("/shoe_marketplace")
@@ -151,3 +212,9 @@ def shoe_marketplace():
     shoes = query.all()
 
     return render_template("shoe_marketplace.html", shoes=shoes, filters=request.args)
+
+
+@main_bp.route("/community_feature")
+@login_required
+def community_feature():
+    return render_template("placeholder.html")

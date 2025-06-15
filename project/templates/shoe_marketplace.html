@@ -25,7 +25,7 @@
             <input type="number" name="size" step="0.5" placeholder="Size" min= "0" class="form-control" value="{{ filters.get('size', '') }}">
         </div>
 
-        <div class="col-md-1">
+        <div class="col-md-2">
             <select name="size_system" class="form-select">
                 <option value="">Size System</option>
                 <option value="US" {% if filters.get('size_system') == "US" %}selected{% endif %}>US</option>
@@ -67,7 +67,7 @@
         </div>
 
         <div class="col-md-1">
-            <button type="submit" class="btn btn-primary w-100">Filter</button>
+            <button type="submit" class="btn btn-dark w-100">Filter</button>
         </div>
     </form>
 
@@ -75,7 +75,7 @@
     <div class="row row-cols-1 row-cols-md-3 g-4">
         {% for shoe in shoes %}
         <div class="col">
-            <div class="card h-100 shadow-sm">
+            <div class="card" style="width: 12rem;">
                 <img src="{{ url_for('static', filename='shoe_uploads/' ~ shoe.image_filename) }}" class="card-img-top" alt="{{ shoe.name }}">
                 <div class="card-body">
                     <h5 class="card-title">{{ shoe.name }}</h5>

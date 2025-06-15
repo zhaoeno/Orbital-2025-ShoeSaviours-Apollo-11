@@ -9,7 +9,7 @@ def create_app():
     app = Flask(__name__)
 
     # Secret key for sessions
-    app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY") or "dev_secret_key_change_this"
+    app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY")
 
     # Configure session
     app.config["SESSION_PERMANENT"] = False
