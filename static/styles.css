@@ -1,0 +1,24 @@
+
+body{
+  .header {
+    background-color: purple;
+    color: #fff;
+    margin-bottom: 2rem;
+    padding: 2rem 1rem;
+    text-align: center;
+}
+}
+
+.custom-border {
+  border-width: 2px;
+  border-color: black;
+  border-style: solid;
+}
+
+.send-style {
+  background-color: aquamarine;
+}
+
+.receive-style {
+  background-color: azure;
+}

@@ -1,0 +1,96 @@
+<title>{{vendor_info.vendor}}</title>
+
+
+<!--cleaning section-->
+{% if section=="cleaning"%}
+    <h1>{{vendor_info.sections.cleaning.title}}</h1>
+    
+    {% if vendor_info.sections.cleaning.details is string %} <!--if no such service-->
+        <p>{{vendor_info.sections.cleaning.details}}</p>
+    
+
+    {% else %} <!-- cleaning services + booking button -->
+        {% for service in vendor_info.sections.cleaning.details %}
+            <div style="display: flex; align-items: center; justify-content: flex-start; margin-bottom:16px;">
+            <div style="flex-grow:0; font-size: 16px; margin-right: 16px;">
+                {{service.servicetype}} {{service.price}}
+            </div>
+            <a class="btn btn-primary" href="{{url_for('main.vendor_info', vendor_id=vendor_info.id, section='book service', service_name=service.servicetype|urlencode)}}">
+                Book Slot
+            </a>
+            </div>
+        {% endfor %}
+    {% endif %}
+{% endif %}
+    
+<!--design section-->
+{% if section=="design"%}
+
+    <h1>{{vendor_info.sections.design.title}}</h1>
+
+    {% if vendor_info.sections.design.details is string %} <!--if no such service-->
+        <p>{{vendor_info.sections.design.details}}</p>
+    
+
+    {% else %} <!-- design services + booking button -->
+        {% for service in vendor_info.sections.design.details %}
+            <div style="display: flex; align-items: center; justify-content: flex-start; margin-bottom:16px;">
+            <div style="flex-grow:0; font-size: 16px; margin-right: 16px;">
+                {{service.servicetype}} {{service.price}}
+            </div>
+            <a class="btn btn-primary" href="{{url_for('main.vendor_info', vendor_id=vendor_info.id, section='book service', service_name=service.servicetype|urlencode)}}">
+                Book Slot
+            </a>
+            </div>
+        {% endfor %}
+    {% endif %}
+{% endif %} 
+    
+
+
+<!--booking section-->
+{% if section=="book service"%}
+
+    <p><strong>Book service:</strong></p>
+
+    <form action="{{url_for('main.submit_booking')}}" method="POST">
+
+        <!--store to know which vendor book from-->
+        <input type="hidden" name="vendor_id" value="{{vendor_info.id}}">
+
+        <!--select service-->
+        <label for="service_name">Select service:</label>
+        <select name="service_name" class="form-control" required>
+
+            {# cleaning service list #}
+            {% if vendor_info.sections.cleaning.details is not string%}
+                {% for service in vendor_info.sections.cleaning.details %}
+                    <option value="{{service.servicetype}}">
+                        {{service.servicetype}} {{service.price}}
+                    </option>
+                {% endfor %}
+            {% endif %}
+
+            {# design service list #}
+            {% if vendor_info.sections.design.details is not string%}
+                {% for service in vendor_info.sections.design.details %}
+                    <option value="{{service.servicetype}}">
+                        {{service.servicetype}} {{service.price}}
+                    </option>
+                {% endfor %}
+            {% endif %}
+
+        </select>
+
+        <!--select date-->
+        <label for="date">Select date:</label>
+        <input type="date" name="date" class="form-control" required>
+
+        <!--select time-->
+        <label for="time">Select time:</label>
+        <input type="time" name="time" class="form-control" required>
+
+        <button type="submit" class="btn btn-success">Submit</button>
+
+    </form>
+{% endif %}
