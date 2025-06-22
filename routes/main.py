@@ -3,7 +3,9 @@ from flask import Blueprint, request, redirect, url_for, render_template, flash,
 from helpers import allowed_file, apology
 from flask_login import login_required, current_user
 from werkzeug.utils import secure_filename
-from models import db, ShoeList
+from urllib.parse import unquote_plus
+from datetime import datetime, timedelta
+from models import db, ShoeList, Booking 
 
 main_bp = Blueprint("main", __name__)
 
@@ -53,8 +55,8 @@ service_vendors = [
         "design": {
             "title": "Design Service Details",
             "details": [
-                {"servicetype": "Bring Your Own Sneakers Package", "price": "$40 for 2 hours"}, 
-                {"servicetype": "Bring Your Own Sneakers Package", "price": "$50 for 3 hours"}, 
+                {"servicetype": "Bring Your Own Sneakers Package (2 hours)", "price": "$40"}, 
+                {"servicetype": "Bring Your Own Sneakers Package (3 hours)", "price": "$50"}, 
             ] 
         },
 
@@ -69,13 +71,23 @@ service_vendors = [
 ]
 
 
+#vendor working hours 
+vendor_working_hours = {
+    1: {"open": "10:00", "close": "17:00"}, #for the kind wash
+    2: {"open": "12:00", "close": "21:30"}, #for Aristra Studio 
+
+}
+
+
 #showmakeover pg 
 @main_bp.route("/shoe_makeover")
+@login_required
 def shoe_makeover():
     return render_template("shoe_makeover.html", service_vendors=service_vendors)
 
 #for the specific links within each vendor 
 @main_bp.route("/vendor/<int:vendor_id>")
+@login_required
 def vendor_info(vendor_id):
     vendor_info = None
     for v in service_vendors:
@@ -88,21 +100,72 @@ def vendor_info(vendor_id):
 
     else:
         section = request.args.get("section", "cleaning") #default cleaning 
-        service_name = request.args.get("service_name", "")
-        return render_template("vendor_info.html", vendor_info=vendor_info, section=section, service_name=service_name)
+        service_name_raw = request.args.get("service_name", "") #get raw service name from url 
+        service_name = unquote_plus(service_name_raw) #decode URL 
+
+    #working on timeslot
+    time_slots = []
+    if section == "book service": #following naming convention in my vendor_info.html
+        hours = vendor_working_hours.get(vendor_id)
+
+        if hours:
+            start_time = datetime.strptime(hours["open"], "%H:%M") #convert to datetime object
+            end_time = datetime.strptime(hours["close"], "%H:%M")
+
+            #adding the time slots in the start and end 
+            book_time = start_time
+            while book_time <= end_time:
+                time_slots.append(book_time.strftime("%H:%M"))
+                book_time += timedelta(minutes=30) #just put in 30min interval for convenience bah
+
+
+
+    return render_template("vendor_info.html", vendor_info=vendor_info, section=section, service_name=service_name, time_slots=time_slots)
+
 
 #for the booking slot
 @main_bp.route("/submit_booking", methods=["POST"])
+@login_required
 def submit_booking():
     service_name = request.form["service_name"]
-    date=request.form["date"]
-    time=request.form["time"]
+    date_string =request.form["date"]
+    time_string =request.form["time"]
     vendor_id=request.form["vendor_id"]
 
+    #convert date and time string to python datetime.date object to store into col
+    date_obj= datetime.strptime(date_string, "%Y-%m-%d").date()
+    time_obj = datetime.strptime(time_string, "%H:%M").time()
+
     #need to store to database
+    new_booking = Booking(
+        vendor_id=vendor_id,
+        service_name=service_name,
+        user_id=current_user.id,
+        date=date_obj,
+        time=time_obj
+    )
+
+    db.session.add(new_booking)
+    db.session.commit()
 
     #submission successful 
     return render_template("thanku.html")
+
+
+#access my appointments (for shoe service makeover)
+@main_bp.route("/my_appointments")
+@login_required
+def my_appointments():
+    user_bookings = Booking.query.filter_by(user_id=current_user.id).order_by(Booking.date, Booking.time).all()
+
+    #need to map vendor name to vendor id (cause i didnt store vendor name the Booking table)
+    for booking in user_bookings:
+        vendor = next((v for v in service_vendors if v["id"] == booking.vendor_id), None)
+        booking.vendor_name = vendor["vendor"] if vendor else "None"
+
+    return render_template("my_appointments.html", bookings=user_bookings)
+ 
+
 
 @main_bp.route("/profile")
 @login_required

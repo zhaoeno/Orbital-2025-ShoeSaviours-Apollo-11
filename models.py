@@ -1,6 +1,7 @@
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import UserMixin
 from datetime import datetime
+from pytz import timezone
 
 db = SQLAlchemy()
 class User(db.Model, UserMixin):
@@ -45,10 +46,28 @@ class Chat(db.Model):
 
     text = db.Column(db.Text)
 
-    timestamp = db.Column(db.DateTime, default=datetime.utcnow) #put default time down alr
+    timestamp = db.Column(db.DateTime, default=lambda: datetime.now(timezone("Asia/Singapore"))) #put default time down alr
 
     #r/s between chat and user table
     sender = db.relationship("User", foreign_keys=[sender_id])
     receiver = db.relationship("User", foreign_keys=[receiver_id])
 
+#Booking table
+class Booking(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    vendor_id = db.Column(db.Integer, nullable=False)
+    service_name = db.Column(db.String(500), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    date = db.Column(db.Date, nullable=False)
+    time = db.Column(db.Time, nullable=False)
+
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone("Asia/Singapore")))
+    user = db.relationship("User", backref="bookings") #for easy access in future 
+
     
+
+
+
+
+
+

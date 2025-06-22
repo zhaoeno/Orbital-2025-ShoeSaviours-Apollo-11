@@ -5,7 +5,7 @@
 {% block main %}
 <div class="container mt-5">
     <h2>Listing: {{product.name}}</h2>
-    <div class="border p-3 mb-3" style="height:300px; background-color: #FFDA89; overflow-y:auto;">
+    <div id="chat-box" class="border p-3 mb-3" style="height:300px; background-color: #FFDA89; overflow-y:auto;">
         {% for sms in messages %}
             <div class="mb-2 d-flex {% if sms.sender_id==current_user.id%} justify-content-end {% else %} justify-content-start {% endif %}">
                 <div class="{% if sms.sender_id==current_user.id %}send-style {% else %}receive-style {% endif %}">
@@ -17,6 +17,14 @@
         <p class="text-center">Text here!</p>
         {% endfor %}
     </div>
+
+    <!--default scroll to bottom to see latest message. cause if not will see earliest message, which is not what we want-->
+    <script>
+        const chatBox = document.getElementById("chat-box");
+        if (chatBox) {
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+    </script>
 
 
     <form method="POST">
