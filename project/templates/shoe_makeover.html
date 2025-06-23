@@ -1,0 +1,29 @@
+{% extends "layout.html" %}
+
+{% block main %}
+<div class="container">
+    <div class="row justify-content-center">
+        {% for v in vendors %}
+        <div class="col-md-4 mb-4 d-flex justify-content-center"> 
+            <div class="card" style="width: 200px">
+                <img src="{{ url_for('static', filename= 'service_icons/' ~ v.logo_pic) }}" class="card-img-top" alt="{{ v.name }} logo">
+                <div class="card-body text-center">
+                    <h4 class="card-title">{{ v.name }}</h4>
+                    <p class="card-text">{{ v.bio }}</p>
+
+                    <!-- Star rating included inside the card -->
+                    {% include 'star_rating.html' %}
+
+                    <!-- cleaning and design buttons -->
+                    <div class="d-flex justify-content-center gap-3 mb-2">
+                        <a href="/vendor/{{ v.id }}?section=cleaning" class="btn btn-primary">Cleaning</a>
+                        <a href="/vendor/{{ v.id }}?section=design" class="btn btn-primary">Design</a>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
