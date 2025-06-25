@@ -1,8 +1,8 @@
 from datetime import time
 from app import db
-from app.models import Vendor, Service  #
+from app.models import Vendor, Service  
 
-# Create Vendors please use flask shell
+# Create Vendors please use flask shell to run the whole code 
 vendor1 = Vendor(
     name="Sparkle Shoe Cleaning",
     bio="Expert shoe cleaning specialists using eco-friendly products.",
