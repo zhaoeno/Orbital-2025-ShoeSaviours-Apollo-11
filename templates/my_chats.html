@@ -1,0 +1,27 @@
+{% extends "layout.html" %}
+{% block title %}My Chats{% endblock %}
+
+
+{% block main %}
+<div class="container mt-5">
+    <h2>My Conversations</h2>
+    <ul class="list-group">
+        {% for (product_id, other_user_id), last_sms in convo.items() %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+            <div>
+                <strong>{{last_sms.sender.username if last_sms.sender_id != current_user.id else last_sms.receiver.username}}</strong><br>
+                For Product: {{product_id}}<br>
+                <small>{{last_sms.text[:25]}}...</small>
+            </div>
+            <a href = "{{url_for('chat.chat', product_id=product_id, seller_id=other_user_id)}}" class="btn btn-primary">Open Chat</a>
+
+
+        </li>
+        {% else %}
+        <li class="list-group-item">No Conversation yet.</li>
+        {% endfor %}
+    </ul>
+</div>
+
+
+{% endblock %}

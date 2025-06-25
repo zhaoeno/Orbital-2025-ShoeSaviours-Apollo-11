@@ -1,0 +1,35 @@
+{% extends "layout.html" %}
+
+{% block title %}
+    Profile
+{% endblock %}
+
+{% block main %}
+<div class="container mt-5" style="max-width: 600px;">
+    <div class="card shadow p-4">
+        <div class="text-center">
+            <h2 class="mb-3">Hello, {{ user.username }}!</h2>
+
+            <img src="{{ url_for('static', filename='profile_pics/' + (user.profile_pic or 'default.png')) }}" 
+                 alt="Profile Picture" 
+                 class="rounded-circle mb-4 mx-auto d-block"
+                 width="150" 
+                 height="150"
+                 style="object-fit: cover;">
+        </div>
+
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item"><strong>Email:</strong> {{ user.email }}</li>
+            <li class="list-group-item"><strong>Bio:</strong> {{ user.bio or "No bio yet." }}</li>
+            <li class="list-group-item"><strong>Rating Score:</strong> 
+                {{ user.rating_score if user.rating_score is not none else "No ratings yet." }}
+            </li>
+        </ul>
+
+        <div class="text-center mt-4">
+            <a href="{{ url_for('main.edit_profile') }}" class="btn btn-primary w-100">Edit Profile</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
