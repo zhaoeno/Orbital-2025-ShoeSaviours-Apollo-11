@@ -1,0 +1,68 @@
+{% extends "layout.html" %}
+
+{% block main %}
+<div class="container mt-4">
+    <h2>Book a Slot with {{ vendor.name }}</h2>
+
+    {# Flash to show some error message #}
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+            {{ message|safe }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST">
+        <div class="mb-3">
+            <label for="service_name" class="form-label">Service</label>
+            <input type="text" name="service_name" class="form-control" value="{{ service_name }}" readonly>
+        </div>
+
+        <div class="mb-3">
+            <label for="datePicker" class="form-label">Select Date</label>
+            <input type="date" id="datePicker" name="date" class="form-control" value="{{ selected_date }}" onchange="onDateChange()">
+        </div>
+
+        <div class="mb-4">
+            <label class="form-label">Available Time Slots</label>
+            {% if available_slots %}
+                <div class="d-flex flex-wrap gap-2">
+                    {% for slot in available_slots %}
+                        {% set start = slot[0].strftime('%H:%M') %}
+                        {% set input_id = 'slot_' + start.replace(':', '') %}
+                        <input type="radio" class="btn-check" name="slot_time" value="{{ start }}" id="{{ input_id }}" autocomplete="off" required>
+                        <label class="btn btn-outline-primary" for="{{ input_id }}">
+                            {{ slot[0].strftime('%I:%M %p') }} - {{ slot[1].strftime('%I:%M %p') }}
+                        </label>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-danger">No slots available for this date.</p>
+            {% endif %}
+        </div>
+
+        <div class="text-center">
+            <button type="submit" class="btn btn-success">Book Now</button>
+        </div>
+    </form>
+
+    <div class="text-center mt-3">
+        <a href="{{ url_for('main.vendor_info', vendor_id=vendor.id) }}" class="btn btn-secondary">← Back</a>
+    </div>
+</div>
+
+<script>
+  function onDateChange() {
+    const dateVal = document.getElementById('datePicker').value;
+    const serviceName = encodeURIComponent("{{ service_name }}");
+    const vendorId = "{{ vendor.id }}";
+    window.location.href = `/vendor/${vendorId}/book-service?date=${dateVal}&service_name=${serviceName}`;
+  }
+</script>
+{% endblock %}
+
+

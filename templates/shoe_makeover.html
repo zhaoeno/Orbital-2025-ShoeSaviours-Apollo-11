@@ -3,6 +3,7 @@
 {% block main %}
 <div class="container">
     <div class="row justify-content-center">
+        <!--card for partners-->
         {% for v in service_vendors %}
         <div class="col-md-4 mb-4 d-flex justify-content-center"> 
         <div class="card" style="width: 300px">
@@ -28,6 +29,21 @@
         </div>
         </div>
         {% endfor %}
+
+        <!--create a card for other vendors to write in to be our vendor-->
+        <div class="col-md-4 mb-4 d-flex justify-content-center"> 
+        <div class="card" style="width: 300px">
+            <img src="{{url_for('static', filename='shoe service vendor/vendor_call_out.jpg')}}" class="card-img-top" alt="call_partners">
+            <div class="card-body text-center">
+                <h4 class="card-title">Join us as a vendor!</h4>
+                <p class="card-text">We are always looking out and open to new vendors to partner us in this journey! Simply click on the button below and answer a few simple questions for us to know you better!</p>
+                <a href="https://docs.google.com/forms/d/e/1FAIpQLSdd7VeYPcY2J3J7pbFV85e7ypRMpYjtrxC7k3iB6hB2KX3yJA/viewform?usp=dialog" target="_blank" class="btn btn-success">
+                    Join us!
+                </a>
+            </div>
+        </div>
+        </div>
+        
         
         {% include 'star_rating.html' %}
     </div>

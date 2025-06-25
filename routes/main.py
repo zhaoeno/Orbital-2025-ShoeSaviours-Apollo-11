@@ -70,7 +70,6 @@ service_vendors = [
     
 ]
 
-
 #vendor working hours 
 vendor_working_hours = {
     1: {"open": "10:00", "close": "17:00"}, #for the kind wash
