@@ -215,8 +215,6 @@ def shoe_marketplace():
 def community_feature():
     return render_template("placeholder.html")
 
-
-
 ##Functions for shoemakeover
 @main_bp.route("/shoe_makeover")
 @login_required
@@ -325,4 +323,16 @@ def book_service(vendor_id):
         today_str=today_str
     )
 
-    
+@main_bp.route("/my_appointments")
+@login_required
+#Okk i planning to filter if the day pass already or appoitnment over and ensure no one can book appt 
+def my_appointments():
+    print(f"DEBUG: current_user.id = {current_user.id}")  # Debug print to verify 
+
+    user_bookings = Booking.query.filter_by(user_id=current_user.id).order_by(
+        Booking.booking_date, Booking.booking_time
+    ).all()
+
+    print(f"DEBUG: Found {len(user_bookings)} bookings for user {current_user.id}")
+
+    return render_template("my_appointments.html", bookings=user_bookings)

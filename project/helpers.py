@@ -48,14 +48,23 @@ def generate_time_slots(open_time, close_time, slot_duration_minutes=60):
 #Make Google calendar link to ask user to add it to calendar themselves 
 def generate_googlecal_link(booking_date, booking_time, vendor_name, service_name, duration_minutes=60):
     base_url = "https://calendar.google.com/calendar/render?"
+    
+    # Singapore timezone to match with front end
+    sg_tz = pytz.timezone("Asia/Singapore")
 
-    start_dt = datetime.combine(booking_date, booking_time)
-    end_dt = start_dt + timedelta(minutes=duration_minutes)
+    # Create timezone-aware datetimes, must use localise to convert
+    local_start = sg_tz.localize(datetime.combine(booking_date, booking_time))
+    local_end = local_start + timedelta(minutes=duration_minutes)
 
+    # Convert to UTC
+    utc_start = local_start.astimezone(pytz.timezone("UTC"))
+    utc_end = local_end.astimezone(pytz.timezone("UTC"))
+
+    # Format as Google Calendar
     params = {
         'action': 'TEMPLATE',
         'text': f"{service_name} with {vendor_name}",
-        'dates': f"{start_dt.strftime('%Y%m%dT%H%M00Z')}/{end_dt.strftime('%Y%m%dT%H%M00Z')}",
+        'dates': f"{utc_start.strftime('%Y%m%dT%H%M00Z')}/{utc_end.strftime('%Y%m%dT%H%M00Z')}",
         'details': 'Your service booking via our site.',
         'location': vendor_name,
     }

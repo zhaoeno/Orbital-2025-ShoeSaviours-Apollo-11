@@ -1,0 +1,23 @@
+{% extends "layout.html" %}
+
+{% block main %}
+<h1>My Appointments</h1>
+
+{% if bookings %}
+  <ul class="list-group">
+  {% for booking in bookings %}
+    <li class="list-group-item">
+      Date: {{ booking.booking_date }} <br>
+      Time: {{ booking.booking_time }} <br>
+      Vendor: {{ booking.vendor.name }} <br>
+      Service: {{ booking.service.service_name }} <br>
+    </li>
+  {% endfor %}
+  </ul>
+{% else %}
+  <p>You have no appointments booked.</p>
+{% endif %}
+
+{% endblock %}
+
+
