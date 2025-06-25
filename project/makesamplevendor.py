@@ -1,7 +1,8 @@
 from datetime import time
 from app import db
-from app.models import Vendor, Service  # adjust 'app.models' if your import path is different
+from app.models import Vendor, Service 
 
+#Please run flask shell for this
 # Create Vendors
 vendor1 = Vendor(
     name="Sparkle Shoe Cleaning",
