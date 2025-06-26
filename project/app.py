@@ -44,7 +44,12 @@ def create_app():
     # Register blueprints
     from routes.auth import auth_bp
     from routes.main import main_bp
+    from routes.listings import listings_bp
+    from routes.marketplace import marketplace_bp
+
     app.register_blueprint(auth_bp)
     app.register_blueprint(main_bp)
+    app.register_blueprint(listings_bp)
+    app.register_blueprint(marketplace_bp)
 
     return app

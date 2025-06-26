@@ -8,7 +8,7 @@
 <div class="container mt-5" style="max-width: 600px;">
     <div class="card p-4 shadow">
         <h3 class="mb-4 text-center">List Your Shoe</h3>
-        <form action="{{ url_for('main.upload_shoe') }}" method="post" enctype="multipart/form-data">
+        <form action="{{ url_for('listings.upload_shoe') }}" method="post" enctype="multipart/form-data">
             <div class="mb-3">
                 <label for="name" class="form-label">Shoe Name</label>
                 <input type="text" class="form-control" id="name" name="name" required>

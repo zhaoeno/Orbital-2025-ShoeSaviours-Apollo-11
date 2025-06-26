@@ -9,7 +9,7 @@
     <h2 class="mb-4 text-center">Shoe Marketplace</h2>
 
     <!-- Filter Form -->
-    <form method="get" action="{{ url_for('main.shoe_marketplace') }}" class="row g-3 mb-5">
+    <form method="get" action="{{ url_for('marketplace.shoe_marketplace') }}" class="row g-3 mb-5">
     
         <div class="col-md-2">
             <select name="price" class="form-select">
@@ -17,7 +17,7 @@
                 <option value="Below 50" {% if filters.get('price') == "Below 50" %}selected{% endif %}>Below $50</option>
                 <option value="Below 100" {% if filters.get('price') == "Below 100" %}selected{% endif %}>Below $100</option>
                 <option value="Below 500" {% if filters.get('price') == "Below 500" %}selected{% endif %}>Below $500</option>
-                <option value="Above 700" {% if filters.get('price') == "Above 700" %}selected{% endif %}>Above $700</option>
+                <option value="Above 500" {% if filters.get('price') == "Above 500" %}selected{% endif %}>Above $500</option>
             </select>
         </div>
 
@@ -71,31 +71,33 @@
         </div>
     </form>
 
-    <!-- Listings -->
-    <div class="row row-cols-1 row-cols-md-3 g-4">
-        {% for shoe in shoes %}
-        <div class="col">
-            <div class="card" style="width: 12rem;">
-                <img src="{{ url_for('static', filename='shoe_uploads/' ~ shoe.image_filename) }}" class="card-img-top" alt="{{ shoe.name }}">
-                <div class="card-body">
-                    <h5 class="card-title">{{ shoe.name }}</h5>
-                    <p class="card-text">
-                        <strong>Brand:</strong> {{ shoe.brand }}<br>
-                        <strong>Price:</strong> ${{ '%.2f'|format(shoe.price) }}<br>
-                        <strong>Size:</strong> {{ shoe.size }} ({{ shoe.size_system }})<br>
-                        <strong>Type:</strong> {{ shoe.shoe_type }}<br>
-                        <strong>Condition:</strong> {{ shoe.condition }}<br>
-                        <strong>Audience:</strong> {{ shoe.audience }}
-                    </p>
-                </div>
-                <div class="card-footer text-center">
-                    <button class="btn btn-success">Contact Seller</button>
-                </div>
-            </div>
+    <h4 class="text-center mt-5 mb-3">Recommended for You</h4>
+
+<!-- Listings -->
+{% if shoes %}
+<div class="d-flex flex-wrap justify-content-start" style="gap: 0.5rem;">
+    {% for shoe in shoes %}
+    <div class="card" style="width: 12rem; flex: 0 0 auto;">
+        <img src="{{ url_for('static', filename='shoe_uploads/' ~ shoe.image_filename) }}"
+             class="card-img-top" alt="{{ shoe.name }}"
+             style="height: 130px; object-fit: cover;">
+        <div class="card-body py-2 px-2" style="font-size: 0.75rem;">
+            <h6 class="card-title mb-1">{{ shoe.name }}</h6>
+            <p class="card-text mb-1"><strong>Brand:</strong> {{ shoe.brand }}</p>
+            <p class="card-text mb-1"><strong>Price:</strong> ${{ '%.2f'|format(shoe.price) }}</p>
+            <p class="card-text mb-1"><strong>Size:</strong> {{ shoe.size }} ({{ shoe.size_system }})</p>
+            <p class="card-text mb-1"><strong>Type:</strong> {{ shoe.shoe_type }}</p>
+            <p class="card-text mb-1"><strong>Condition:</strong> {{ shoe.condition }}</p>
+            <p class="card-text mb-1"><strong>For:</strong> {{ shoe.audience }}</p>
         </div>
-        {% else %}
-        <p class="text-center">No shoes found matching your filters.</p>
-        {% endfor %}
+        <div class="card-footer text-center py-1 px-2">
+            <button class="btn btn-sm btn-success">Contact Seller</button>
+        </div>
     </div>
+    {% endfor %}
 </div>
+{% else %}
+    <p class="text-center">No shoes found matching your filters.</p>
+{% endif %}
+
 {% endblock %}

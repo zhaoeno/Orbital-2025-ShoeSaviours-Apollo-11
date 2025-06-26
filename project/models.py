@@ -41,6 +41,9 @@ class Vendor(db.Model):
     bio = db.Column(db.Text, nullable=True)
     logo_pic = db.Column(db.String(200))
 
+    email = db.Column(db.String(120), nullable=False)
+    address = db.Column(db.String(255), nullable=False)
+
     # Opening and closing time to make booking slots
     open_time = db.Column(db.Time, nullable=False)
     close_time = db.Column(db.Time, nullable=False)
@@ -70,7 +73,17 @@ class Booking(db.Model):
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=True)
     user = db.relationship('User', backref='bookings')
 
-
+# To train ML lol
+class ShoeFilterHistory(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'))
+    price = db.Column(db.String(50))
+    size = db.Column(db.Float)
+    size_system = db.Column(db.String(10))
+    condition = db.Column(db.String(50))
+    shoe_type = db.Column(db.String(50))
+    audience = db.Column(db.String(50))
+    timestamp = db.Column(db.DateTime, default=datetime.utcnow)
 
     
 

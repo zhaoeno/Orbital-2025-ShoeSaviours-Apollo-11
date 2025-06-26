@@ -11,6 +11,8 @@ with app.app_context():
         name="Sparkle Shoe Cleaning",
         bio="Expert shoe cleaning specialists using eco-friendly products.",
         logo_pic="sparkle_logo.png",
+        email="contact@sparkleshoe.com",
+        address="123 Clean St, Singapore 123456",
         open_time=time(9, 0), #9am
         close_time=time(18, 0) #6pm 
     )
@@ -19,6 +21,8 @@ with app.app_context():
         name="Design Your Sole",
         bio="Creative shoe design and makeover services tailored to your style.",
         logo_pic="designyoursole_logo.png",
+        email="hello@designyoursole.sg",
+        address="456 Style Ave, Singapore 234567",
         open_time=time(10, 0),
         close_time=time(19, 0)
     )
@@ -27,6 +31,8 @@ with app.app_context():
         name="Sole of Harmony",
         bio="Your one-stop shop for shoe cleaning and design.",
         logo_pic="soleharmony_logo.png",
+        email="info@soleharmony.com",
+        address="789 Harmony Rd, Singapore 345678",
         open_time=time(8, 30),
         close_time=time(20, 0)
     )

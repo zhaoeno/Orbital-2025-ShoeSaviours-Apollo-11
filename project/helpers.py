@@ -46,27 +46,28 @@ def generate_time_slots(open_time, close_time, slot_duration_minutes=60):
 
 
 #Make Google calendar link to ask user to add it to calendar themselves 
-def generate_googlecal_link(booking_date, booking_time, vendor_name, service_name, duration_minutes=60):
+def generate_googlecal_link(booking_date, booking_time, vendor_name, vendor_email, vendor_address, service_name, duration_minutes=60):
     base_url = "https://calendar.google.com/calendar/render?"
     
     # Singapore timezone to match with front end
     sg_tz = pytz.timezone("Asia/Singapore")
 
-    # Create timezone-aware datetimes, must use localise to convert
+    # Create timezone-aware datetimes
     local_start = sg_tz.localize(datetime.combine(booking_date, booking_time))
     local_end = local_start + timedelta(minutes=duration_minutes)
 
     # Convert to UTC
-    utc_start = local_start.astimezone(pytz.timezone("UTC"))
-    utc_end = local_end.astimezone(pytz.timezone("UTC"))
+    utc_start = local_start.astimezone(pytz.utc)
+    utc_end = local_end.astimezone(pytz.utc)
 
-    # Format as Google Calendar
+    # Format as Google Calendar parameters
     params = {
         'action': 'TEMPLATE',
         'text': f"{service_name} with {vendor_name}",
         'dates': f"{utc_start.strftime('%Y%m%dT%H%M00Z')}/{utc_end.strftime('%Y%m%dT%H%M00Z')}",
-        'details': 'Your service booking via our site.',
-        'location': vendor_name,
+        'details': f"Your service booking via shoeSaviours",
+        'location': vendor_address,
+        'add':vendor_email
     }
 
     return base_url + urllib.parse.urlencode(params)
