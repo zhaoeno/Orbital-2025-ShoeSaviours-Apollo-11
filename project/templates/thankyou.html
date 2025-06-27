@@ -1,0 +1,20 @@
+{% extends "layout.html" %}
+
+{% block main %}
+<div class="container mt-5" style="max-width: 600px">
+    <h1 class="mb-3">🎉 Booking Confirmed!</h1>
+
+    <p class="lead">You've successfully booked <strong>{{ service_name }}</strong> with <strong>{{ vendor.name }}</strong>.</p>
+
+    <p>
+        <strong>Date:</strong> {{ selected_date }}<br>
+        <strong>Time:</strong> {{ slot_time.strftime('%H:%M') }}
+    </p>
+
+    <div class="my-4">
+        <a href="{{ gcal_link }}" class="btn btn-success btn-sm w-100" target="_blank"> Add to Google Calendar</a>
+        <a href="{{ url_for('main.vendor_info', vendor_id=vendor.id) }}" class="btn btn-outline-secondary">← Back to Vendor Page</a>
+    </div>
+</div>
+{% endblock %}
+

@@ -73,8 +73,8 @@ def vendor_info(vendor_id):
 @login_required
 def book_service(vendor_id):
     vendor = Vendor.query.get_or_404(vendor_id)
+    tomorrow = date.today() + timedelta(days=1)
 
-    #Get sleetced date and service name depending on method (POST or GET)
     if request.method == 'POST':
         selected_date_str = request.form.get('date')
         service_name = request.form.get('service_name')
@@ -82,13 +82,17 @@ def book_service(vendor_id):
         selected_date_str = request.args.get('date')
         service_name = request.args.get('service_name')
 
-    #Convert the string to date (default today)
+    #Make it into date object 
     try:
         selected_date = datetime.strptime(selected_date_str, "%Y-%m-%d").date() if selected_date_str else date.today()
     except ValueError:
-        selected_date = date.today()
+        selected_date = tomorrow
 
-    #Calculating slots ... 
+    #Prevent past dates 
+    if selected_date < tomorrow:
+        selected_date = tomorrow
+
+    #Generate the booking slots
     slot_duration = 60
     all_slots = generate_time_slots(vendor.open_time, vendor.close_time, slot_duration)
 
@@ -99,7 +103,6 @@ def book_service(vendor_id):
         end_time = (datetime.combine(selected_date, start_time) + timedelta(minutes=slot_duration)).time()
         booked_times.append((start_time, end_time))
 
-    #Filter available slots 
     available_slots = []
     for start, end in all_slots:
         overlap = False
@@ -110,22 +113,30 @@ def book_service(vendor_id):
         if not overlap:
             available_slots.append((start, end))
 
-    #Handle Booking  
     if request.method == 'POST':
         slot_time_str = request.form.get('slot_time')
         if not slot_time_str or not service_name:
-            flash("Please select both a service and time slot.", "danger")
-            return redirect(request.url)
+            return render_template('book_service.html',
+                                   vendor=vendor,
+                                   available_slots=available_slots,
+                                   selected_date=selected_date,
+                                   service_name=service_name,
+                                   today_str=date.today().isoformat(),
+                                   error="Please select both a service and time slot.")
 
         slot_time = datetime.strptime(slot_time_str, "%H:%M").time()
+        req_end = (datetime.combine(selected_date, slot_time) + timedelta(minutes=slot_duration)).time()
 
         for b_start, b_end in booked_times:
-            req_end = (datetime.combine(selected_date, slot_time) + timedelta(minutes=slot_duration)).time()
             if not (req_end <= b_start or slot_time >= b_end):
-                flash("That slot was just taken. Please pick another.", "danger")
-                return redirect(request.url)
+                return render_template('book_service.html',
+                                       vendor=vendor,
+                                       available_slots=available_slots,
+                                       selected_date=selected_date,
+                                       service_name=service_name,
+                                       today_str=date.today().isoformat(),
+                                       error="That slot was just taken. Please pick another.")
 
-        #Create and safe booking 
         booking = Booking(
             vendor_id=vendor_id,
             service_id=Service.query.filter_by(vendor_id=vendor_id, service_name=service_name).first().id,
@@ -136,41 +147,85 @@ def book_service(vendor_id):
         db.session.add(booking)
         db.session.commit()
 
-        # Generate Google Calendar link
         gcal_link = generate_googlecal_link(
             booking_date=selected_date,
             booking_time=slot_time,
             vendor_name=vendor.name,
-            vendor_email= vendor.email,
+            vendor_email=vendor.email,
             vendor_address=vendor.address,
             service_name=service_name
-    )
+        )
 
-        flash(f"Booking confirmed! <a href='{gcal_link}' target='_blank'>Add to Google Calendar</a>", "success")
-        return redirect(url_for('main.vendor_info', vendor_id=vendor_id))
+        return render_template(
+            'thankyou.html',
+            vendor=vendor,
+            selected_date=selected_date,
+            slot_time=slot_time,
+            service_name=service_name,
+            gcal_link=gcal_link
+        )
 
-    today_str = date.today().isoformat()
-
-    #GET render booking template after failed POST for booking 
     return render_template(
         'book_service.html',
         vendor=vendor,
         available_slots=available_slots,
         selected_date=selected_date,
         service_name=service_name,
-        today_str=today_str
+        tomorrow_str= tomorrow.isoformat()
     )
 
+
+#Now appointments only show today or later
 @main_bp.route("/my_appointments")
 @login_required
-#Okk i planning to filter if the day pass already or appoitnment over and ensure no one can book appt 
 def my_appointments():
-    print(f"DEBUG: current_user.id = {current_user.id}")  # Debug print to verify 
+    print(f"DEBUG: current_user.id = {current_user.id}")  
 
-    user_bookings = Booking.query.filter_by(user_id=current_user.id).order_by(
+    #Is the day today and issit literally now
+    today = date.today()
+    now = datetime.now().time()
+
+    user_bookings = Booking.query.filter(
+        Booking.user_id == current_user.id,
+        ((Booking.booking_date > today) | 
+        ((Booking.booking_date == today) & (Booking.booking_time >= now)))
+    ).order_by(
         Booking.booking_date, Booking.booking_time
     ).all()
 
-    print(f"DEBUG: Found {len(user_bookings)} bookings for user {current_user.id}")
+    bookings = []
+    for booking in user_bookings:
+        gcal_link = generate_googlecal_link(
+            booking_date=booking.booking_date,
+            booking_time=booking.booking_time,
+            vendor_name=booking.vendor.name,
+            vendor_email=booking.vendor.email,
+            vendor_address=booking.vendor.address,
+            service_name=booking.service.service_name
+        )
+        bookings.append((booking, gcal_link))
 
-    return render_template("my_appointments.html", bookings=user_bookings)
+    return render_template("my_appointments.html", bookings=bookings)
+
+@main_bp.route('/cancel-booking/<int:booking_id>', methods=['POST'])
+@login_required
+def cancel_booking(booking_id):
+    booking = Booking.query.get_or_404(booking_id)
+
+    if booking.user_id != current_user.id:
+        flash("You do not have permission to cancel this booking.", "danger")
+        return redirect(url_for("main.my_appointments"))
+
+    db.session.delete(booking)
+    db.session.commit()
+
+    return redirect(url_for('main.cancelled'))
+
+
+@main_bp.route('/cancelled')
+@login_required
+def cancelled():
+    return render_template('cancelled.html')
+
+        
+

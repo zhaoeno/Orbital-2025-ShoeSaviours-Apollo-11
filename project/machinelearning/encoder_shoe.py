@@ -4,8 +4,7 @@
 def encode_filters(filters):
     return {
         "price": encode_price(filters.get("price")),
-        "size": encode_size(filters.get("size")),
-        "size_system": encode_size_system(filters.get("size_system")),
+        "size": encode_size(filters.get("size"), filters.get("size_system")),
         "condition": encode_condition(filters.get("condition")),
         "shoe_type": encode_shoe_type(filters.get("shoe_type")),
         "audience": encode_audience(filters.get("audience")),
@@ -14,8 +13,7 @@ def encode_filters(filters):
 def encode_shoe(shoe):
     return {
         "price": encode_price(shoe.price), 
-        "size": encode_size(shoe.size),
-        "size_system": encode_size_system(shoe.size_system),
+        "size": encode_size(shoe.size, shoe.size_system),
         "condition": encode_condition(shoe.condition),
         "shoe_type": encode_shoe_type(shoe.shoe_type),
         "audience": encode_audience(shoe.audience),
@@ -46,20 +44,21 @@ def encode_price(price):
     except:
         return -1
 
-#Attempt to conert to float   
-def encode_size(size):
+#Attempt to conert to float impt to convert base on the size and type
+def encode_size(size, size_system):
     try:
-        return float(size)
+        size = float(size)
     except:
-        return -1
-
-#All these categorical so just number them
-def encode_size_system(system):
-    return {
-        "US": 0,
-        "UK": 1,
-        "EU": 2
-    }.get(system, -1)
+        return -1  
+    if size_system == 'US':
+        return size
+    elif size_system == 'UK':
+        return size + 1  
+    elif size_system == 'EU':
+        return (size - 33) / 1.27  
+    else:
+        return size 
+    
 
 def encode_condition(condition):
     return {

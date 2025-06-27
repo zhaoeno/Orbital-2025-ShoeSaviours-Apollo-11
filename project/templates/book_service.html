@@ -1,21 +1,6 @@
 {% extends "layout.html" %}
 
 {% block main %}
-<div class="container mt-4">
-    <h2>Book a Slot with {{ vendor.name }}</h2>
-
-    {# Flash to show some error message #}
-    {% with messages = get_flashed_messages(with_categories=true) %}
-      {% if messages %}
-        {% for category, message in messages %}
-          <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
-            {{ message|safe }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-          </div>
-        {% endfor %}
-      {% endif %}
-    {% endwith %}
-
     <form method="POST">
         <div class="mb-3">
             <label for="service_name" class="form-label">Service</label>
@@ -24,7 +9,8 @@
 
         <div class="mb-3">
             <label for="datePicker" class="form-label">Select Date</label>
-            <input type="date" id="datePicker" name="date" class="form-control" value="{{ selected_date }}" onchange="onDateChange()">
+            <input type="date" id="datePicker" name="date" class="form-control" 
+              value="{{ selected_date }}" onchange="onDateChange()" min="{{ tomorrow_str }}">
         </div>
 
         <div class="mb-4">

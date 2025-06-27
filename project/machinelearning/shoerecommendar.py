@@ -4,53 +4,52 @@ import numpy as np
 
 #Recommended
 #Sort of working but forget to include in weighting..... recommendation super funny but still work
-def recommend_shoes(shoes, history_dict, top_k=10):
+def recommend_shoes(shoes, history_dict, top_k=3):
     #fallback
     if not history_dict or not shoes:
         return shoes[:top_k]
+    
+    #Define the weights tell you how important one critieria is 
+    #Clearly the price and gender is quite important 
+    weights_dict = {
+        'price': 3.0,
+        'size':2.0,
+        'condition': 1.0,
+        'shoe_type': 1.0,
+        'audience':3.0
+    }
     
     # Encode shoe features into vectors
     shoe_vectors = []
     for shoe in shoes:
         encoded = encode_shoe(shoe)
-        vec = [
-            encoded['price'],
-            encoded['size'],
-            encoded['size_system'],
-            encoded['condition'],
-            encoded['shoe_type'],
-            encoded['audience']
-        ]
-        shoe_vectors.append(vec)
+        vector = []
+        for crit in weights_dict:
+            vector.append(encoded[crit]*weights_dict[crit])
+        shoe_vectors.append(vector)
     shoe_vectors = np.array(shoe_vectors)
 
-    # Convert user filter history to vectors
+    #Same thing for filter history
     history_vectors = []
     for filter in history_dict:
         encoded = encode_filters(filter)
-        vec = [
-            encoded['price'],
-            encoded['size'],
-            encoded['size_system'],
-            encoded['condition'],
-            encoded['shoe_type'],
-            encoded['audience']
-        ]
-        history_vectors.append(vec)
+        vector = []
+        for crit in weights_dict:
+            vector.append(encoded[crit] * weights_dict[crit])
+        history_vectors.append(vector)
     history_vectors = np.array(history_vectors)
 
-    #FitNearestNeighbours 
-    nbrs = NearestNeighbors(n_neighbors=1, metric='euclidean').fit(history_vectors)
+    #Compute the mean vector of user history filters (filters that best fit personality)
+    mean_history_vector = np.mean(history_vectors, axis=0)
 
-    #For every shoe, find the 'distance' closest to user filter
-    #List of indices user filter closest (don't need ignore, marked as '-')
-    distances, _ = nbrs.kneighbors(shoe_vectors)
+    #FitNearestNeighbours on shoe vectors noww
+    nbrs = NearestNeighbors(n_neighbors=top_k, metric='euclidean').fit(shoe_vectors)
 
-    # Sort shoes by ascending distance cause smaller distance == closer to user like
-    sorted_indices = np.argsort(distances.flatten())
+    #Query shoes closest to mean history vector
+    _, indices = nbrs.kneighbors(mean_history_vector.reshape(1, -1), n_neighbors=top_k)
 
     # Select top_k shoes
-    recommended = [shoes[i] for i in sorted_indices[:top_k]]
+    recommended = [shoes[i] for i in indices.flatten()]
 
     return recommended
 
