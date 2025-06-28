@@ -46,12 +46,16 @@ def create_app():
     from routes.main import main_bp
     from routes.listings import listings_bp
     from routes.marketplace import marketplace_bp
+    from routes.services import service_bp
     from routes.chat import chat_bp
+    from routes.community import community_bp
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(main_bp)
     app.register_blueprint(listings_bp)
     app.register_blueprint(marketplace_bp)
+    app.register_blueprint(service_bp)
     app.register_blueprint(chat_bp)
+    app.register_blueprint(community_bp)
 
     return app

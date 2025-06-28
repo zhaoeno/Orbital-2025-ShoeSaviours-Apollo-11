@@ -21,8 +21,8 @@
                         <p class="card-text">{{ v.bio }}</p>
                     </div>
                     <div class="card-footer d-flex justify-content-center gap-2 py-2">
-                        <a href="{{ url_for('main.vendor_info', vendor_id=v.id, section='cleaning') }}" class="btn btn-sm btn-primary">Cleaning</a>
-                        <a href="{{ url_for('main.vendor_info', vendor_id=v.id, section='design') }}" class="btn btn-sm btn-primary">Design</a>
+                        <a href="{{ url_for('service.vendor_info', vendor_id=v.id, section='cleaning') }}" class="btn btn-sm btn-primary">Cleaning</a>
+                        <a href="{{ url_for('service.vendor_info', vendor_id=v.id, section='design') }}" class="btn btn-sm btn-primary">Design</a>
                     </div>
                 </div>
                 {% endfor %}
