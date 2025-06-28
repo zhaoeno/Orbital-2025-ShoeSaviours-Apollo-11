@@ -1,6 +1,6 @@
 from flask import Blueprint, render_template, request, current_app
 from flask_login import login_required, current_user
-from models import db, ShoeList, ShoeFilterHistory
+from models import db, Shoe, ShoeFilterHistory
 from machinelearning.shoerecommendar import recommend_shoes
 #from sklearn.ensemble import 
 
@@ -33,33 +33,33 @@ def shoe_marketplace():
         db.session.commit()
 
     #Ensure current user's listings
-    query = ShoeList.query.filter(ShoeList.user_id != current_user.id)
+    query = Shoe.query.filter(Shoe.user_id != current_user.id)
 
     if price_filter:
         if price_filter == 'Below 50':
-            query = query.filter(ShoeList.price < 50)
+            query = query.filter(Shoe.price < 50)
         elif price_filter == 'Below 100':
-            query = query.filter(ShoeList.price < 100)
+            query = query.filter(Shoe.price < 100)
         elif price_filter == 'Below 500':
-            query = query.filter(ShoeList.price < 500)
+            query = query.filter(Shoe.price < 500)
         elif price_filter == 'Above 500':
-            query = query.filter(ShoeList.price > 500)
+            query = query.filter(Shoe.price > 500)
  
     #Apply filters 
     if size:
-        query = query.filter(ShoeList.size == float(size))
+        query = query.filter(Shoe.size == float(size))
 
     if size_system:
-        query = query.filter(ShoeList.size_system == size_system)
+        query = query.filter(Shoe.size_system == size_system)
 
     if condition:
-        query = query.filter(ShoeList.condition == condition)
+        query = query.filter(Shoe.condition == condition)
 
     if shoe_type:
-        query = query.filter(ShoeList.shoe_type == shoe_type)
+        query = query.filter(Shoe.shoe_type == shoe_type)
 
     if audience:
-        query = query.filter(ShoeList.audience == audience)
+        query = query.filter(Shoe.audience == audience)
 
     shoes = query.all()
 

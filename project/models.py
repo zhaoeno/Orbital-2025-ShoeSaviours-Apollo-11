@@ -1,6 +1,7 @@
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import UserMixin
 from datetime import datetime
+from pytz import timezone
 
 db = SQLAlchemy()
 
@@ -17,7 +18,7 @@ class User(db.Model, UserMixin):
 
 
 #Shoe listng class
-class ShoeList(db.Model):
+class Shoe(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(120), nullable=False)
     brand = db.Column(db.String(100), nullable=False)
@@ -83,13 +84,23 @@ class ShoeFilterHistory(db.Model):
     condition = db.Column(db.String(50))
     shoe_type = db.Column(db.String(50))
     audience = db.Column(db.String(50))
-    timestamp = db.Column(db.DateTime, default=datetime.utcnow)
+    timestamp = db.Column(db.DateTime, default=lambda: datetime.now(timezone("Asia/Singapore")))
 
-    
+#Chat System from sheremaine
+class Chat(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
 
+    product_id = db.Column(db.Integer, db.ForeignKey('shoe.id'), nullable=False)
+    sender_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    receiver_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
 
+    text = db.Column(db.Text, nullable=False)
+    timestamp = db.Column(db.DateTime, default=lambda: datetime.now(timezone("Asia/Singapore")))
 
-
+    #Relationships 
+    sender = db.relationship("User", foreign_keys=[sender_id])
+    receiver = db.relationship("User", foreign_keys=[receiver_id])
+    product = db.relationship("Shoe", backref="chats")
 
 
 

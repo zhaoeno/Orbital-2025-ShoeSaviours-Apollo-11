@@ -21,9 +21,6 @@
         <ul class="list-group list-group-flush">
             <li class="list-group-item"><strong>Email:</strong> {{ user.email }}</li>
             <li class="list-group-item"><strong>Bio:</strong> {{ user.bio or "No bio yet." }}</li>
-            <li class="list-group-item"><strong>Rating Score:</strong> 
-                {{ user.rating_score if user.rating_score is not none else "No ratings yet." }}
-            </li>
         </ul>
 
         <div class="text-center mt-4">

@@ -1,7 +1,7 @@
 from helpers import allowed_file, apology
 from flask import Blueprint, render_template, request, redirect, url_for, flash, current_app
 from flask_login import login_required, current_user
-from models import db, ShoeList
+from models import db, Shoe
 from werkzeug.utils import secure_filename
 import os
 
@@ -45,7 +45,7 @@ def upload_shoe():
             return apology("Failed to Save...")
 
         # Save to database
-        new_shoe = ShoeList(
+        new_shoe = Shoe(
             name=name,
             brand=brand,
             price=price,
@@ -70,7 +70,7 @@ def upload_shoe():
 @listings_bp.route("/edit_listings/<int:shoe_id>", methods=["GET", "POST"])
 @login_required
 def edit_listings(shoe_id):
-    shoe = ShoeList.query.get_or_404(shoe_id)
+    shoe = Shoe.query.get_or_404(shoe_id)
 
     #Check if user have access
     if shoe.user_id != current_user.id:
@@ -110,7 +110,7 @@ def edit_listings(shoe_id):
 @listings_bp.route("/delete_listings/<int:shoe_id>", methods=["POST"])
 @login_required
 def delete_listings(shoe_id):
-    shoe = ShoeList.query.get_or_404(shoe_id)
+    shoe = Shoe.query.get_or_404(shoe_id)
 
     # Ensure only the owner can delete
     if shoe.user_id != current_user.id:

@@ -3,7 +3,7 @@ from flask import Blueprint, request, redirect, url_for, render_template, flash,
 from helpers import allowed_file, apology, generate_time_slots, generate_googlecal_link
 from flask_login import login_required, current_user
 from werkzeug.utils import secure_filename
-from models import db, ShoeList, Vendor, Service, Booking
+from models import db, Shoe, Vendor, Service, Booking
 from datetime import datetime, date, timedelta
 
 main_bp = Blueprint("main", __name__)
@@ -44,7 +44,7 @@ def edit_profile():
 #Only GET method allowed
 @login_required
 def user_listings():
-    shoes = ShoeList.query.filter_by(user_id=current_user.id).all()
+    shoes = Shoe.query.filter_by(user_id=current_user.id).all()
     return render_template("user_listings.html", shoes=shoes)
 
 @main_bp.route("/community_feature")
@@ -66,7 +66,6 @@ def vendor_info(vendor_id):
     section = request.args.get('section', 'cleaning')
     vendor = Vendor.query.get_or_404(vendor_id)
     return render_template('vendor_info.html', vendor=vendor, section=section)
-
 
 #Booking Route after 
 @main_bp.route('/vendor/<int:vendor_id>/book-service', methods=['GET', 'POST'])
@@ -174,7 +173,6 @@ def book_service(vendor_id):
         tomorrow_str= tomorrow.isoformat()
     )
 
-
 #Now appointments only show today or later
 @main_bp.route("/my_appointments")
 @login_required
@@ -220,7 +218,6 @@ def cancel_booking(booking_id):
     db.session.commit()
 
     return redirect(url_for('main.cancelled'))
-
 
 @main_bp.route('/cancelled')
 @login_required
