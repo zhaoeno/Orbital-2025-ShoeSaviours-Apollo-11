@@ -9,6 +9,8 @@ def encode_filters(filters):
         "shoe_type": encode_shoe_type(filters.get("shoe_type")),
         "audience": encode_audience(filters.get("audience")),
     }
+    
+    
 
 def encode_shoe(shoe):
     return {
@@ -29,7 +31,7 @@ def encode_price(price):
             "Below 100": 1,
             "Below 500": 2,
             "Above 500": 3
-        }.get(price, -1)
+        }.get(price, None)
     
     try:
         price = float(price)
@@ -42,7 +44,7 @@ def encode_price(price):
         else:
             return 3
     except:
-        return -1
+        return None
 
 #Attempt to conert to float impt to convert base on the size and type
 def encode_size(size, size_system):
@@ -66,7 +68,7 @@ def encode_condition(condition):
         "Somewhat New": 1,
         "Somewhat Worn": 2,
         "Worn": 3
-    }.get(condition, -1)
+    }.get(condition, None)
 
 def encode_shoe_type(shoe_type):
     return {
@@ -76,7 +78,7 @@ def encode_shoe_type(shoe_type):
         "Boots": 3,
         "Professional": 4,
         "Casual": 5
-    }.get(shoe_type, -1)
+    }.get(shoe_type, None)
 
 def encode_audience(audience):
     return {
@@ -84,4 +86,4 @@ def encode_audience(audience):
         "Women": 1,
         "Unisex": 2,
         "Kids": 3
-    }.get(audience, -1)
+    }.get(audience, None)
