@@ -1,0 +1,73 @@
+from flask import render_template
+from datetime import datetime, time, timedelta, date as date_class
+import pytz
+import urllib.parse
+
+def apology(message, code=400):
+    #Apologise to users
+    def escape(s):
+        #Escape special character
+        for old, new in [
+            ("-", "--"),
+            ("_", "__"),
+            ("?", "~q"),
+            ("%", "~p"),
+            ("#", "~h"),
+            ("/", "~s"),
+            ('"', "''"),
+        ]:
+            s = s.replace(old, new)
+        return s
+
+    return render_template("apology.html", top=code, bottom=escape(message)), code
+
+
+ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif'}
+def allowed_file(filename):
+    return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+
+
+
+SG_Time = pytz.timezone("Asia/Singapore")
+#Time slot generating 
+
+def generate_time_slots(open_time, close_time, slot_duration_minutes=60):
+    slots = []
+    today = date_class.today()
+    current = datetime.combine(today, open_time, tzinfo=SG_Time)
+    end = datetime.combine(today, close_time, tzinfo=SG_Time)
+
+    while current + timedelta(minutes=slot_duration_minutes) <= end:
+        start = current.time()
+        end_slot = (current + timedelta(minutes=slot_duration_minutes)).time()
+        slots.append((start, end_slot))
+        current += timedelta(minutes=slot_duration_minutes)
+    return slots
+
+
+#Make Google calendar link to ask user to add it to calendar themselves 
+def generate_googlecal_link(booking_date, booking_time, vendor_name, vendor_email, vendor_address, service_name, duration_minutes=60):
+    base_url = "https://calendar.google.com/calendar/render?"
+    
+    # Singapore timezone to match with front end
+    sg_tz = pytz.timezone("Asia/Singapore")
+
+    # Create timezone-aware datetimes
+    local_start = sg_tz.localize(datetime.combine(booking_date, booking_time))
+    local_end = local_start + timedelta(minutes=duration_minutes)
+
+    # Convert to UTC
+    utc_start = local_start.astimezone(pytz.utc)
+    utc_end = local_end.astimezone(pytz.utc)
+
+    # Format as Google Calendar parameters
+    params = {
+        'action': 'TEMPLATE',
+        'text': f"{service_name} with {vendor_name}",
+        'dates': f"{utc_start.strftime('%Y%m%dT%H%M00Z')}/{utc_end.strftime('%Y%m%dT%H%M00Z')}",
+        'details': f"Your service booking via shoeSaviours",
+        'location': vendor_address,
+        'add':vendor_email
+    }
+
+    return base_url + urllib.parse.urlencode(params)
