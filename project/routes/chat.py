@@ -64,11 +64,11 @@ def my_chats():
         if key not in convo:
             convo[key] = chat
 
-        #Pass in the product and user for template to use
-        display_data = {}
-        for (product_id, user_id), last_sms in convo.items():
-            product = Shoe.query.get(product_id)
-            other_user = User.query.get(user_id)
-            display_data[(product, other_user)] = last_sms
+    display_data = {}
+    #Pass in the product and user for template to use
+    for (product_id, user_id), last_sms in convo.items():
+        product = Shoe.query.get(product_id)
+        other_user = User.query.get(user_id)
+        display_data[(product, other_user)] = last_sms
 
     return render_template("my_chats.html", display_data=display_data)
