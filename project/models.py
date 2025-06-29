@@ -86,6 +86,8 @@ class ShoeFilterHistory(db.Model):
     audience = db.Column(db.String(50))
     timestamp = db.Column(db.DateTime, default=lambda: datetime.now(timezone("Asia/Singapore")))
 
+    user = db.relationship('User', backref='shoe_filter_history')
+
 #Chat System from sheremaine
 class Chat(db.Model):
     id = db.Column(db.Integer, primary_key=True)
