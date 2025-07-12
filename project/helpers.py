@@ -2,6 +2,10 @@ from flask import render_template
 from datetime import datetime, time, timedelta, date as date_class
 import pytz
 import urllib.parse
+import os
+import joblib
+from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
+
 
 def apology(message, code=400):
     #Apologise to users
@@ -71,3 +75,20 @@ def generate_googlecal_link(booking_date, booking_time, vendor_name, vendor_emai
     }
 
     return base_url + urllib.parse.urlencode(params)
+
+#Handling the ML 
+model_path = os.path.join(os.path.dirname(__file__), "machinelearning", "hate_speech_model.pkl")
+vectorizer_path = os.path.join(os.path.dirname(__file__), "machinelearning", "hate_speech_vectorizer.pkl")
+
+model = joblib.load(model_path)
+vectorizer = joblib.load(vectorizer_path)
+
+#Initialiise the sentiment analyser
+analyzer = SentimentIntensityAnalyzer()
+
+def is_hate_speech(text):
+    sentiment_score = analyzer.polarity_scores(text)["compound"]
+    vector = vectorizer.transform([text])
+    prediction = model.predict(vector)
+    #Flag if hate speech or strong negative sentiment
+    return prediction[0] == 1 or sentiment_score <= -0.5

@@ -2,6 +2,7 @@ from flask import Blueprint, render_template, request, redirect, url_for
 from flask_login import login_required, current_user
 from sqlalchemy import or_, and_
 from models import Chat, Shoe, User, db
+from helpers import apology, is_hate_speech
 
 chat_bp = Blueprint("chat", __name__)
 
@@ -16,6 +17,11 @@ def chat():
     # if user sends a new message
     if request.method == "POST":
         message = request.form["message"]
+
+        #If messaged flagged as inappropriate
+        if is_hate_speech(message):
+            return apology("We don't tolerate any hate!")
+        
         new_message = Chat(
             product_id=product_id,
             sender_id=current_user.id,
