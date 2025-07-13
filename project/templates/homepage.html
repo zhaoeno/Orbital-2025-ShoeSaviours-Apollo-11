@@ -1,0 +1,28 @@
+{% extends "layout.html" %}
+
+{% block title %}
+    Homepage
+{% endblock %}
+
+{% block main %}
+<div class="container pt-5">
+    <h1 class="display-3">shoeSaviours!</h1>
+    <p class="lead">An interactive platform to help you actually save shoes</p>
+    <hr>
+    <p>Click on any button to explore our features!</p>
+    <div class="row justify-content-center">
+        <div class="col-md-auto">
+            <a class="btn btn-primary btn-lg" href="{{ url_for('marketplace.shoe_marketplace') }}" role="button">Shop for Shoes!</a>
+        </div>
+        <div class="col-md-auto">
+            <a class="btn btn-danger btn-lg" href="{{ url_for('service.shoe_makeover') }}" role="button">Give your shoes a Makeover!</a>
+        </div>
+        <div class="col-md-auto">
+            <a class="btn btn-success btn-lg" href="{{ url_for('listings.upload_shoe') }}" role="button">Sell your Old Shoes!</a>
+        </div>
+        <div class="col-md-auto">
+            <a class="btn btn-warning btn-lg" href="{{ url_for('community.community_feature') }}" role="button">Browse your Feed!</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

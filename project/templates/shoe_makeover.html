@@ -1,0 +1,55 @@
+{% extends "layout.html" %}
+
+{% block title %}
+    Shoe Makeover Services
+{% endblock %}
+
+{% block main %}
+<div class="container-fluid my-4">
+    <h3 class="mb-3 text-center">Vendors</h3>
+
+    <div class="row">
+        <!-- All vendor cards in a scrollable container -->
+        <div class="col-lg-10">
+            <!-- All our current vendors cleaning services and/or design -->
+            <div class="d-flex flex-wrap" style="gap: 0.5rem;">
+                {% for v in vendors %}
+                <div class="card" style="width: 200px; flex: 0 0 auto;">
+                    <img src="{{ url_for('static', filename='service_icons/' ~ v.logo_pic) }}" class="card-img-top" alt="{{ v.name }} logo" style="height: 150px; object-fit: contain;">
+                    <div class="card-body text-center py-2 px-2" style="font-size: 0.85rem;">
+                        <h5 class="card-title mb-2">{{ v.name }}</h5>
+                        <p class="card-text">{{ v.bio }}</p>
+                    </div>
+                    <div class="card-footer d-flex justify-content-center gap-2 py-2">
+                        <a href="{{ url_for('service.vendor_info', vendor_id=v.id, section='cleaning') }}" class="btn btn-sm btn-primary">Cleaning</a>
+                        <a href="{{ url_for('service.vendor_info', vendor_id=v.id, section='design') }}" class="btn btn-sm btn-primary">Design</a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Right: "Join us" sticky card -->
+        <div class="col-lg-2">
+            <!--create a card for other vendors to write in to be our vendor-->
+            <div style="position: sticky; top: 80px;">
+                <div class="card" style="width: 100%;">
+                    <img src="{{ url_for('static', filename='images/vendor_call_out.png') }}"  class="card-img-top" alt="call_partners">
+                    <div class="card-body text-center">
+                        <h4 class="card-title">Join us as a vendor!</h4>
+                        <p class="card-text">We are always looking out and open to new vendors to partner us in this journey! Simply click on the button below and answer a few simple questions for us to know you better!</p>
+                        <a href="https://docs.google.com/forms/d/e/1FAIpQLSdd7VeYPcY2J3J7pbFV85e7ypRMpYjtrxC7k3iB6hB2KX3yJA/viewform?usp=dialog" target="_blank" class="btn btn-success">
+                            Join us!
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
+
+
+
