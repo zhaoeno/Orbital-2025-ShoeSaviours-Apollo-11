@@ -1,0 +1,49 @@
+{% extends "layout.html" %}
+
+{% block title %}
+    Chat    
+{% endblock %}
+
+{% block main %}
+<div class="container mt-5">
+    <h2 class="mb-4">Chat about: <span class="text-primary">{{ product.name }}</span></h2>
+
+    <!-- Chat box -->
+    <div id="chat-box" class="border rounded shadow-sm p-3 mb-4 bg-light" style="height: 350px; overflow-y: auto;">
+        {% for sms in messages %}
+        <div class="d-flex {% if sms.sender_id == current_user.id %}justify-content-end{% else %}justify-content-start{% endif %} mb-2">
+            <div class="p-2 px-3 rounded 
+                {% if sms.sender_id == current_user.id %}
+                    bg-primary text-white align-self-end
+                {% else %}
+                    bg-light border text-dark
+                {% endif %}" style="max-width: 75%;">
+                <div class="small fw-semibold">{{ sms.sender.username }}</div>
+                <div>{{ sms.text }}</div>
+                <div class="text-end text-muted small">{{ sms.timestamp.strftime('%Y-%m-%d %H:%M') }}</div>
+            </div>
+        </div>
+        {% else %}
+        <p class="text-center text-muted">Text here!</p>
+        {% endfor %}
+    </div>
+
+    <!--default scroll to bottom to see latest message. cause if not will see earliest message, which is not what we want-->
+    <script>
+        const chatBox = document.getElementById("chat-box");
+        if (chatBox) {
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+    </script>
+
+    <!-- Message input -->
+    <form method="POST">
+        <div class="input-group">
+            <input type="text" name="message" class="form-control" placeholder="Type a message..." required autofocus>
+            <button class="btn btn-outline-primary" type="submit">Send</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+

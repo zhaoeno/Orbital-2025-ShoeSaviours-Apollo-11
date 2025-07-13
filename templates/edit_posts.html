@@ -1,0 +1,27 @@
+{% extends "layout.html" %}
+
+{% block title %}
+    Edit Post
+{% endblock %}
+
+{% block main %}
+<div class="container mt-5" style="max-width: 600px;">
+    <div class="card p-4 shadow">
+        <h3 class="mb-4 text-center">Edit Your Post</h3>
+        <form method="post" enctype="multipart/form-data" action="{{url_for('community.edit_post', post_id=post.id)}}">
+            <div class="mb-3">
+                <label for="caption" class="form-label">Caption</label>
+                <textarea name="caption" class="form-control" required>{{post.caption}}</textarea>
+            </div>
+
+            <div class="mb-3">
+                <label for="image" class="form-label">Change Post Image</label>
+                <input class="form-control" type="file" id="image" name="image" accept="image/*">
+                <small>Leave empty to keep existing image.</small>
+            </div>
+
+            <button type="submit" class="btn btn-success w-100">Update Post</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

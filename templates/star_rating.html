@@ -1,0 +1,56 @@
+<div id="star_rate" style="font-size: 1rem; cursor: pointer;">
+    <span class="star" data-value="1">☆</span>
+    <span class="star" data-value="2">☆</span>
+    <span class="star" data-value="3">☆</span>
+    <span class="star" data-value="4">☆</span>
+    <span class="star" data-value="5">☆</span>
+</div>
+
+<!--inital default-->
+<p id="my_rating">User rating: 0</p> 
+<p id="ave_rating">Ave rating: 0 (0 reviews)</p>
+
+<script>
+    const stars = document.querySelectorAll('#star_rate .star');
+    const currentRatingText = document.getElementById('my_rating');
+    const averageRatingText = document.getElementById('ave_rating');
+
+    //for later 
+    let totalRating = 0;
+    let ratingCount=0;
+
+    //most recent rating
+    let userRating=0;
+
+    function updateStars(rating) {
+        stars.forEach(star => {
+            const value = parseInt(star.dataset.value);
+            star.style.color = value <= rating ? 'gold' : 'grey';
+        }
+
+        );
+    }
+
+    //click and update rating. for now i set to 1dp or shld it just round up...? 
+    stars.forEach(star => {
+        star.addEventListener('click', () => {
+            userRating = parseInt(star.dataset.value);
+            totalRating += userRating;
+            ratingCount += 1;
+
+        updateStars(userRating);
+        currentRatingText.textContent = `User rating: ${userRating}`;
+        averageRatingText.textContent = `Ave rating: ${(totalRating/ratingCount).toFixed(1)} (${ratingCount} reviews)`; 
+        });
+    });
+    updateStars(0)
+</script>
+
+<!--style it-->
+<style>
+    .star {
+        font-size: 3rem;
+        cursor: pointer;
+        color: grey;
+    }
+</style>

@@ -1,0 +1,19 @@
+{% extends "layout.html" %}
+
+{% block title %}
+    Cancelled
+{% endblock %}
+
+{% block main %}
+    <!--Sad message-->
+    <div class="container text-center mt-4">
+        <h1>We're sad to see you cancel 😢</h1>
+        <h2>Remember remove your appointment on Google Calendar</h2>
+        <img alt= "Sad Guy" class="border img-fluid" src="{{ url_for('static', filename='images/sadguy.png') }}" title="{{ top }}">
+    </div>
+
+    <!--Button in case buyer somehow still wants to cancel-->
+    <div class="my-4 d-flex flex-column gap-2">
+        <a href="{{ url_for('main.my_appointments') }}" class="btn btn-outline-secondary">← Back to Vendor Page</a>
+    </div>
+{% endblock %}
