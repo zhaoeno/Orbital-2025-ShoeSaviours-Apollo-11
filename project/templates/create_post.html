@@ -1,0 +1,35 @@
+{% extends "layout.html" %}
+
+
+{% block title %}
+    Create new post in community forum!
+{% endblock %}
+
+
+{% block main %}
+<div class="container mt-4">
+    <h5 class="mb-3 text-center">Create new post</h5>
+
+
+<form method="POST" enctype="multipart/form-data" action="{{ url_for('community.create_post')}}">
+    <div class="mb-3">
+        <label for="caption" class="form-label">Caption:</label>
+        <textarea class="form-control" id="caption" name="caption" required></textarea>
+    </div>
+
+
+    <div class="mb-3">
+        <label for="image" class="form-label">Upload image:</label>
+        <input type="file" class="form-control" id="image" name="image" accept="image/*" required>
+    </div>
+
+
+    <button type="submit" class="btn btn-primary">Upload</button>
+</form>
+
+
+    <div class="mt-3 text-center">
+        <a href="{{url_for('community.community_feed')}}" class="btn btn-secondary"> ← Back to Feed</a>
+    </div>
+</div>
+{% endblock %}
