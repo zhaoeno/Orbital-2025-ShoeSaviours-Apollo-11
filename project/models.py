@@ -3,6 +3,7 @@ from flask_login import UserMixin
 from datetime import datetime
 from pytz import timezone
 
+
 db = SQLAlchemy()
 
 class User(db.Model, UserMixin):
@@ -112,9 +113,9 @@ class Post(db.Model):
     image_filename = db.Column(db.String(255), nullable=False)
     caption = db.Column(db.Text, nullable=True)
     created_on = db.Column(db.DateTime, default=lambda: datetime.now(timezone("Asia/Singapore")))
-
-
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+
+    author = db.relationship('User', backref='posts')
     likes = db.relationship('Like', cascade='all,delete', backref='post')
     comments = db.relationship('Comment', cascade='all,delete', backref='post')
 
@@ -127,11 +128,8 @@ class Like(db.Model):
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
     post_id = db.Column(db.Integer, db.ForeignKey('post.id'), nullable=False)
 
-
     #only want to let them like max once
     __table_args__ = (db.UniqueConstraint('user_id', 'post_id', name='no_duplicate_likes_for_post'),)
-
-
 
 
 #Comment for Community Forum
@@ -141,3 +139,5 @@ class Comment(db.Model):
     created_on = db.Column(db.DateTime, default=lambda: datetime.now(timezone("Asia/Singapore")))
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
     post_id = db.Column(db.Integer, db.ForeignKey('post.id'), nullable=False)
+
+    author = db.relationship('User', backref='comments')

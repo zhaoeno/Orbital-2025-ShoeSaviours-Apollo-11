@@ -1,6 +1,6 @@
 import os
 from flask import Blueprint, request, redirect, url_for, render_template, flash, current_app
-from helpers import allowed_file, apology, generate_time_slots, generate_googlecal_link
+from helpers import allowed_file, apology, is_hate_speech
 from flask_login import login_required, current_user
 from werkzeug.utils import secure_filename
 from models import Post, Like, Comment, db, Shoe, Vendor, Service, Booking
@@ -33,12 +33,13 @@ def post_detail(post_id):
             flash('You need to type something', 'warning')
             return redirect(url_for('community.post_detail', post_id=post_id))
 
-
         #save to database
         comment = Comment(text_comment=text_comment, author=current_user, post=post)
+        if is_hate_speech(text_comment):
+            return apology("We don't tolerate any hate!")
+
         db.session.add(comment)
         db.session.commit()
-
 
         flash('Comment uploaded', 'success')
         return redirect(url_for('community.post_detail', post_id=post_id))
@@ -46,8 +47,6 @@ def post_detail(post_id):
 
     #GET request
     return render_template('post_detail.html', post=post)
-
-
 
 
 #create post
@@ -58,45 +57,37 @@ def create_post():
         caption = request.form.get('caption', '').strip()
         file = request.files.get("image")
 
-
-        #validation
         if not caption:
-            flash('Pls type caption', 'warning')
+            flash('Please type a caption', 'warning')
             return redirect(url_for('community.create_post'))
 
-
         if not file or file.filename == "":
-                flash("Please upload an image.", "warning")
-                return redirect(url_for("community.create_post"))
-           
+            flash("Please upload an image.", "warning")
+            return redirect(url_for("community.create_post"))
+
         if not allowed_file(file.filename):
             flash("File type not allowed. Please upload an image file (png, jpg, jpeg, gif).", "warning")
             return redirect(url_for("community.create_post"))
 
-
         filename = secure_filename(file.filename)
-        save_path = os.path.join("static/post_uploads", filename)
-
+        upload_folder = os.path.join(current_app.root_path, "static", "post_uploads")
+        os.makedirs(upload_folder, exist_ok=True)
+        save_path = os.path.join(upload_folder, filename)
 
         try:
             file.save(save_path)
         except Exception as e:
+            print(f"Error saving file: {e}")
             return apology("Failed to Save...")
 
-
-        # Save to database
         post = Post(image_filename=filename, caption=caption, author=current_user)
         db.session.add(post)
         db.session.commit()
 
-
         flash("Post uploaded", "success")
         return redirect(url_for("community.community_feed"))
 
-
-    #Get request
     return render_template("create_post.html")
-
 
 
 
@@ -111,7 +102,7 @@ def like(post_id):
     if liked_alr:
         db.session.delete(liked_alr)
     else:
-        db.session.add(Like(user=current_user, post=post))
+        db.session.add(Like(user_id=current_user.id, post_id=post.id))
 
 
     db.session.commit()
