@@ -3,11 +3,7 @@ from flask import Blueprint, request, redirect, url_for, render_template, flash,
 from helpers import allowed_file, apology, generate_time_slots, generate_googlecal_link
 from flask_login import login_required, current_user
 from werkzeug.utils import secure_filename
-<<<<<<< HEAD
 from models import db, Shoe, Vendor, Service, Booking, Post, Like, Comment
-=======
-from models import db, Shoe, Vendor, Service, Booking
->>>>>>> da15996b1568fb47c98b2ab261337cbb1862841e
 from datetime import datetime, date, timedelta
 
 main_bp = Blueprint("main", __name__)
@@ -102,8 +98,6 @@ def cancel_booking(booking_id):
 def cancelled():
     return render_template('cancelled.html')
 
-        
-<<<<<<< HEAD
 ##Posts by users
 @main_bp.route("/user_posts")
 #Only GET method allowed
@@ -111,6 +105,4 @@ def cancelled():
 def user_posts():
     posts = Post.query.filter_by(user_id=current_user.id).all()
     return render_template("user_posts.html", posts=posts)
-=======
->>>>>>> da15996b1568fb47c98b2ab261337cbb1862841e
 
