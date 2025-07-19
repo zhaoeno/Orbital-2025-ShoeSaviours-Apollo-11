@@ -1,7 +1,7 @@
-from helpers import allowed_file, apology
+from project.helpers import allowed_file, apology
 from flask import Blueprint, render_template, request, redirect, url_for, flash, current_app
 from flask_login import login_required, current_user
-from models import db, Shoe
+from project.models import db, Shoe
 from werkzeug.utils import secure_filename
 import os
 

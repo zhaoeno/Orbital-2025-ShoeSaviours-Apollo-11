@@ -1,6 +1,6 @@
 from datetime import time
-from app import create_app
-from models import db, Vendor, Service
+from project.app import create_app
+from project.models import db, Vendor, Service
 
 #Run this in a python script ya 
 #python sample_vendor.py 

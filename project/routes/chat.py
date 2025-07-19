@@ -1,8 +1,8 @@
 from flask import Blueprint, render_template, request, redirect, url_for
 from flask_login import login_required, current_user
 from sqlalchemy import or_, and_
-from models import Chat, Shoe, User, db
-from helpers import apology, is_hate_speech
+from project.models import Chat, Shoe, User, db
+from project.helpers import apology, is_hate_speech
 
 chat_bp = Blueprint("chat", __name__)
 

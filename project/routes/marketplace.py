@@ -1,7 +1,7 @@
 from flask import Blueprint, render_template, request, current_app
 from flask_login import login_required, current_user
-from models import db, Shoe, ShoeFilterHistory
-from machinelearning.shoerecommendar import recommend_shoes
+from project.models import db, Shoe, ShoeFilterHistory
+from project.machinelearning.shoerecommendar import recommend_shoes
 #from sklearn.ensemble import 
 
 
