@@ -77,8 +77,9 @@ def generate_googlecal_link(booking_date, booking_time, vendor_name, vendor_emai
     return base_url + urllib.parse.urlencode(params)
 
 #Handling the ML 
-model_path = os.path.join(os.path.dirname(__file__), "machinelearning", "hate_speech_model.pkl")
-vectorizer_path = os.path.join(os.path.dirname(__file__), "machinelearning", "hate_speech_vectorizer.pkl")
+BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+model_path = os.path.join(BASE_DIR, "project", "machinelearning", "hate_speech_model.pkl")
+vectorizer_path = os.path.join(BASE_DIR, "project", "machinelearning", "hate_speech_vectorizer.pkl")
 
 model = joblib.load(model_path)
 vectorizer = joblib.load(vectorizer_path)
@@ -86,9 +87,28 @@ vectorizer = joblib.load(vectorizer_path)
 #Initialiise the sentiment analyser
 analyzer = SentimentIntensityAnalyzer()
 
-def is_hate_speech(text):
+def is_hate_speech(text, threshold=0.7):
     sentiment_score = analyzer.polarity_scores(text)["compound"]
     vector = vectorizer.transform([text])
-    prediction = model.predict(vector)
-    #Flag if hate speech or strong negative sentiment
-    return prediction[0] == 1 or sentiment_score <= -0.5
+    
+    # Get probability of hate speech class (Hate speech is 1)
+    proba = model.predict_proba(vector)[0][1]  
+    
+    # Also get predicted class
+    prediction = 1 if proba >= threshold else 0
+
+    #To do debugging
+    #print(f"Text: {text}, Prediction: {prediction}, Probability: {proba:.3f}, Sentiment: {sentiment_score}")
+
+    if prediction == 1:
+        #If it is happy but somehow flagged as hate, it is not considered as hate
+        if sentiment_score >= 0.4:
+            return False
+        return True
+
+    #If person has intend to hurt with negative words, consider as hate even if its not considerd as hate
+    if sentiment_score <= -0.4:
+        return True
+
+    #If its really really not hate anymore
+    return False
