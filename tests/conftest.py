@@ -36,3 +36,11 @@ def session(app):
 @pytest.fixture
 def client(app):
     return app.test_client()
+
+#simulate login 
+@pytest.fixture
+def login_user(client):
+    def simulate_login(user):
+        with client.session_transaction() as flask_session:
+            flask_session["_user_id"] = str(user.id)
+    return simulate_login
