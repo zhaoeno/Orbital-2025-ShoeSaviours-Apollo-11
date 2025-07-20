@@ -37,7 +37,7 @@ def session(app):
 def client(app):
     return app.test_client()
 
-#simulate login 
+#simulate login (function)
 @pytest.fixture
 def login_user(client):
     def simulate_login(user):

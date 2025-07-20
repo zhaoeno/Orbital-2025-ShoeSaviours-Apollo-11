@@ -1,3 +1,4 @@
+import pytest
 from project.models import Chat, User, Shoe
 from datetime import datetime, timedelta
 from pytz import timezone
