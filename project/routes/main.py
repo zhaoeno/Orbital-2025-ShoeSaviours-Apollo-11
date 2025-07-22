@@ -1,5 +1,5 @@
 import os
-from flask import Blueprint, request, redirect, url_for, render_template, flash, current_app
+from flask import Blueprint, request, redirect, url_for, render_template, flash, current_app, abort
 from project.helpers import allowed_file, apology, generate_time_slots, generate_googlecal_link
 from flask_login import login_required, current_user
 from werkzeug.utils import secure_filename
@@ -82,7 +82,9 @@ def my_appointments():
 @main_bp.route('/cancel-booking/<int:booking_id>', methods=['POST'])
 @login_required
 def cancel_booking(booking_id):
-    booking = Booking.query.get_or_404(booking_id)
+    booking = db.session.get(Booking, booking_id)
+    if not booking:
+        abort(404)
 
     if booking.user_id != current_user.id:
         flash("You do not have permission to cancel this booking.", "danger")

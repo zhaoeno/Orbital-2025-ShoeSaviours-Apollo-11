@@ -45,8 +45,8 @@ def chat():
     ).order_by(Chat.timestamp.asc()).all()
 
     # get product and seller info to show in chat UI
-    product = Shoe.query.get(product_id)
-    seller = User.query.get(seller_id)
+    product = db.session.get(Shoe, product_id)
+    seller = db.session.get(User, seller_id)
 
     return render_template("chat.html", product=product, seller=seller, messages=messages)
 
@@ -73,8 +73,8 @@ def my_chats():
     display_data = {}
     #Pass in the product and user for template to use
     for (product_id, user_id), last_sms in convo.items():
-        product = Shoe.query.get(product_id)
-        other_user = User.query.get(user_id)
+        product = db.session.get(Shoe, product_id)
+        other_user = db.session.get(User, user_id)
         display_data[(product, other_user)] = last_sms
 
     return render_template("my_chats.html", display_data=display_data)

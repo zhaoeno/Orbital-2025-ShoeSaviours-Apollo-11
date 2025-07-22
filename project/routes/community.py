@@ -1,5 +1,5 @@
 import os
-from flask import Blueprint, request, redirect, url_for, render_template, flash, current_app
+from flask import Blueprint, request, redirect, url_for, render_template, flash, current_app, abort
 from project.helpers import allowed_file, apology, is_hate_speech
 from flask_login import login_required, current_user
 from werkzeug.utils import secure_filename
@@ -23,7 +23,9 @@ def community_feed():
 @login_required
 def post_detail(post_id):
     #POST request
-    post = Post.query.get_or_404(post_id)
+    post = db.session.get(Post, post_id)
+    if not post:
+        abort(404)
    
     if request.method == 'POST':
         text_comment = request.form.get('text_comment', '').strip()
@@ -95,7 +97,9 @@ def create_post():
 @community_bp.route("/like/<int:post_id>", methods=['GET', 'POST'])
 @login_required
 def like(post_id):
-    post = Post.query.get_or_404(post_id)
+    post = db.session.get(Post, post_id)
+    if not post:
+        abort(404)
     liked_alr = Like.query.filter_by(user_id=current_user.id, post_id=post_id).first()
 
 
@@ -113,7 +117,9 @@ def like(post_id):
 @community_bp.route("/delete/<int:post_id>", methods=['GET', 'POST'])
 @login_required
 def delete_post(post_id):
-    post = Post.query.get_or_404(post_id)
+    post = db.session.get(Post, post_id)
+    if not post:
+        abort(404)
     if post.author != current_user:
         abort(403)
 
@@ -128,7 +134,9 @@ def delete_post(post_id):
 @community_bp.route("/edit/<int:post_id>", methods=['GET', 'POST'])
 @login_required
 def edit_post(post_id):
-    post = Post.query.get_or_404(post_id)
+    post = db.session.get(Post, post_id)
+    if not post:
+        abort(404)
     if post.author != current_user:
         abort(403)
 

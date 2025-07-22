@@ -1,4 +1,4 @@
-from flask import Blueprint, request, redirect, url_for, render_template, flash, current_app
+from flask import Blueprint, request, redirect, url_for, render_template, abort
 from project.helpers import generate_time_slots, generate_googlecal_link
 from flask_login import login_required, current_user
 from project.models import db, Shoe, Vendor, Service, Booking
@@ -18,14 +18,18 @@ def shoe_makeover():
 @login_required
 def vendor_info(vendor_id):
     section = request.args.get('section', 'cleaning')
-    vendor = Vendor.query.get_or_404(vendor_id)
+    vendor = db.session.get(Vendor, vendor_id)
+    if not vendor:
+        abort(404)
     return render_template('vendor_info.html', vendor=vendor, section=section)
 
 #Booking Route after 
 @service_bp.route('/vendor/<int:vendor_id>/book-service', methods=['GET', 'POST'])
 @login_required
 def book_service(vendor_id):
-    vendor = Vendor.query.get_or_404(vendor_id)
+    vendor = db.session.get(Vendor, vendor_id)
+    if not vendor:
+        abort(404)
     tomorrow = date.today() + timedelta(days=1)
 
     if request.method == 'POST':

@@ -1,3 +1,4 @@
+import pytest
 from project.models import Chat
 
 #unit testing make sure can create chat

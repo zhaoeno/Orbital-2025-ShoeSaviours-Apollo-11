@@ -1,5 +1,5 @@
 from project.helpers import allowed_file, apology
-from flask import Blueprint, render_template, request, redirect, url_for, flash, current_app
+from flask import Blueprint, render_template, request, redirect, url_for, flash, current_app, abort
 from flask_login import login_required, current_user
 from project.models import db, Shoe
 from werkzeug.utils import secure_filename
@@ -26,18 +26,20 @@ def upload_shoe():
         # Validate inputs 
         if not all([name, brand, price, size, size_system, condition, shoe_type, audience]):
             flash("Please fill all fields.", "danger")
-            return redirect(url_for("main.upload_shoe"))
+            return redirect(url_for("listings.upload_shoe"))
 
         if not file or file.filename == "":
             flash("Please upload an image.", "danger")
-            return redirect(url_for("main.upload_shoe"))
+            return redirect(url_for("listings.upload_shoe"))
         
         if not allowed_file(file.filename):
             flash("File type not allowed. Please upload an image file (png, jpg, jpeg, gif).", "danger")
-            return redirect(url_for("main.upload_shoe"))
+            return redirect(url_for("listings.upload_shoe"))
 
         filename = secure_filename(file.filename)
-        save_path = os.path.join("static/shoe_uploads", filename)
+        save_dir = os.path.join(current_app.root_path, "static", "shoe_uploads")
+        os.makedirs(save_dir, exist_ok=True)
+        save_path = os.path.join(save_dir, filename)
 
         try:
             file.save(save_path)
@@ -70,7 +72,9 @@ def upload_shoe():
 @listings_bp.route("/edit_listings/<int:shoe_id>", methods=["GET", "POST"])
 @login_required
 def edit_listings(shoe_id):
-    shoe = Shoe.query.get_or_404(shoe_id)
+    shoe = db.session.get(Shoe, shoe_id)
+    if not shoe:
+        abort(404)
 
     #Check if user have access
     if shoe.user_id != current_user.id:
@@ -110,7 +114,9 @@ def edit_listings(shoe_id):
 @listings_bp.route("/delete_listings/<int:shoe_id>", methods=["POST"])
 @login_required
 def delete_listings(shoe_id):
-    shoe = Shoe.query.get_or_404(shoe_id)
+    shoe = db.session.get(Shoe, shoe_id)
+    if not shoe:
+        abort(404)
 
     # Ensure only the owner can delete
     if shoe.user_id != current_user.id:
