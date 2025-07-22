@@ -36,7 +36,7 @@ def sample_user(session):
     return user
 
 
-def test_shoe_makeover_page(client, session, login_user, sample_user):
+def test_shoe_makeover_page(client, session, login_user, sample_user, sample_vendor):
     login_user(sample_user)
     session.commit()
 
