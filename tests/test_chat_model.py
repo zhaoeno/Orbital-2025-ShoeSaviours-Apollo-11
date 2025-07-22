@@ -1,15 +1,44 @@
 import pytest
-from project.models import Chat
+from project.models import Chat, User, Shoe
+from datetime import datetime
+from pytz import timezone
 
-#unit testing make sure can create chat
 def test_create_chat(session, app):
     with app.app_context():
-        chat = Chat(product_id = 1, sender_id=2, receiver_id =3, text="<>Testing chat creation!?*")
+        # Create users
+        sender = User(username="buyer", email="buyer@test.com", password_hash="test")
+        receiver = User(username="seller", email="seller@test.com", password_hash="test")
+        session.add_all([sender, receiver])
+        session.commit()  
+
+        # Create a shoe listing owned by receiver
+        shoe = Shoe(
+            name="Bata Shoes",
+            brand="Bata",
+            price=100,
+            size=10,
+            size_system="US",
+            condition="New",
+            shoe_type="Professional",
+            audience="Men",
+            image_filename="bata.jpg",
+            user_id=receiver.id
+        )
+        session.add(shoe)
+        session.commit()  
+
+        chat = Chat(
+            product_id=shoe.id,
+            sender_id=sender.id,
+            receiver_id=receiver.id,
+            text="<>Testing chat creation!?*",
+            timestamp=datetime.now(timezone("Asia/Singapore"))
+        )
         session.add(chat)
         session.commit()
 
         chat_record = Chat.query.first()
-        assert chat_record.product_id == 1
-        assert chat_record.sender_id == 2
-        assert chat_record.receiver_id ==3
+        assert chat_record.product_id == shoe.id
+        assert chat_record.sender_id == sender.id
+        assert chat_record.receiver_id == receiver.id
         assert chat_record.text == "<>Testing chat creation!?*"
