@@ -1,7 +1,7 @@
 from project.helpers import allowed_file, apology
 from flask import Blueprint, render_template, request, redirect, url_for, flash, current_app, abort
 from flask_login import login_required, current_user
-from project.models import db, Shoe
+from project.models import db, Shoe, Chat
 from werkzeug.utils import secure_filename
 import os
 
@@ -118,15 +118,21 @@ def delete_listings(shoe_id):
     if not shoe:
         abort(404)
 
-    # Ensure only the owner can delete
     if shoe.user_id != current_user.id:
         flash("Unauthorized access", "danger")
         return redirect(url_for("main.user_listings"))
 
-    db.session.delete(shoe)
-    db.session.commit()
-    flash("Listing deleted successfully", "success")
+    try:
+        db.session.execute(db.delete(Chat).where(Chat.product_id == shoe.id))
+        db.session.delete(shoe)
+        db.session.commit()
+        flash("Listing deleted successfully", "success")
+    except Exception as e:
+        db.session.rollback()
+        flash(f"Error deleting listing: {str(e)}", "danger")
+    
     return redirect(url_for("main.user_listings"))
+
 
 
 

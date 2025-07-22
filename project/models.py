@@ -3,7 +3,6 @@ from flask_login import UserMixin
 from datetime import datetime
 from pytz import timezone
 
-
 db = SQLAlchemy()
 
 class User(db.Model, UserMixin):
@@ -12,29 +11,35 @@ class User(db.Model, UserMixin):
     email = db.Column(db.String(120), unique=True, nullable=False)
     password_hash = db.Column(db.String(200), nullable=False)
     bio = db.Column(db.Text)
-    #Store it as a filename 
+    # Store it as a filename 
     profile_pic = db.Column(db.String(200))
-    #Ensure that no reviews != 0 to not make users look bad 
+    # Ensure that no reviews != 0 to not make users look bad 
     rating_score = db.Column(db.Float, nullable=True, default=None)
 
 
-#Shoe listng class
+# Shoe listing class
 class Shoe(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(120), nullable=False)
     brand = db.Column(db.String(100), nullable=False)
     price = db.Column(db.Float, nullable=False)
-    size = db.Column(db.Float, nullable=False) #Filter for size
+    size = db.Column(db.Float, nullable=False)  # Filter for size
     size_system = db.Column(db.String(10), nullable=False)  # US, UK, EU etc.
     condition = db.Column(db.String(50), nullable=False)
-    shoe_type = db.Column(db.String(50), nullable=False) #Filter for shoe type
-    audience = db.Column(db.String(20), nullable=False) #M, W, Kids, Unisex 
+    shoe_type = db.Column(db.String(50), nullable=False)  # Filter for shoe type
+    audience = db.Column(db.String(20), nullable=False)  # M, W, Kids, Unisex 
     image_filename = db.Column(db.String(255), nullable=False)
 
-
-    #Establish relationship between shoe listing and user
-    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    # Establish relationship between shoe listing and user
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id', ondelete='CASCADE', name='fk_shoe_user_id'), nullable=False)
     user = db.relationship('User', backref='shoes')
+
+    # Use backref with cascade to standardize like Post (so deleting a shoe deletes its chats)
+    chats = db.relationship(
+        'Chat',
+        backref='product',
+        cascade='all, delete-orphan'
+    )
 
 
 class Vendor(db.Model):
@@ -50,12 +55,12 @@ class Vendor(db.Model):
     open_time = db.Column(db.Time, nullable=False)
     close_time = db.Column(db.Time, nullable=False)
 
-    services = db.relationship('Service', backref='vendor')
+    services = db.relationship('Service', backref='vendor', cascade='all, delete-orphan')
 
 
 class Service(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    vendor_id = db.Column(db.Integer, db.ForeignKey('vendor.id'), nullable=False)
+    vendor_id = db.Column(db.Integer, db.ForeignKey('vendor.id', ondelete='CASCADE', name='fk_service_vendor_id'), nullable=False)
     service_type = db.Column(db.String(50), nullable=False)
     service_name = db.Column(db.String(120), nullable=False)
     price = db.Column(db.String(50), nullable=True)
@@ -66,19 +71,20 @@ class Booking(db.Model):
     booking_date = db.Column(db.Date, nullable=False)
     booking_time = db.Column(db.Time, nullable=False)
 
-    vendor_id = db.Column(db.Integer, db.ForeignKey('vendor.id'), nullable=False)
+    vendor_id = db.Column(db.Integer, db.ForeignKey('vendor.id', ondelete='CASCADE', name='fk_booking_vendor_id'), nullable=False)
     vendor = db.relationship('Vendor', backref='bookings')
 
-    service_id = db.Column(db.Integer, db.ForeignKey('service.id'), nullable=False)
+    service_id = db.Column(db.Integer, db.ForeignKey('service.id', ondelete='CASCADE', name='fk_booking_service_id'), nullable=False)
     service = db.relationship('Service', backref='bookings')
 
-    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id', ondelete='CASCADE', name='fk_booking_user_id'), nullable=True)
     user = db.relationship('User', backref='bookings')
+
 
 # To train ML lol
 class ShoeFilterHistory(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('user.id'))
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id', ondelete='CASCADE', name='fk_filter_user_id'))
     price = db.Column(db.String(50))
     size = db.Column(db.Float)
     size_system = db.Column(db.String(10))
@@ -89,55 +95,55 @@ class ShoeFilterHistory(db.Model):
 
     user = db.relationship('User', backref='shoe_filter_history')
 
-#Chat System from sheremaine
+
+# Chat System from sheremaine
 class Chat(db.Model):
     id = db.Column(db.Integer, primary_key=True)
 
-    product_id = db.Column(db.Integer, db.ForeignKey('shoe.id'), nullable=False)
-    sender_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
-    receiver_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    product_id = db.Column(db.Integer, db.ForeignKey('shoe.id', ondelete='CASCADE', name='fk_chat_product_id'), nullable=False)
+    sender_id = db.Column(db.Integer, db.ForeignKey('user.id', ondelete='CASCADE', name='fk_chat_sender_id'), nullable=False)
+    receiver_id = db.Column(db.Integer, db.ForeignKey('user.id', ondelete='CASCADE', name='fk_chat_receiver_id'), nullable=False)
 
     text = db.Column(db.Text, nullable=False)
     timestamp = db.Column(db.DateTime, default=lambda: datetime.now(timezone("Asia/Singapore")))
 
-    #Relationships 
+    # Relationships 
     sender = db.relationship("User", foreign_keys=[sender_id])
     receiver = db.relationship("User", foreign_keys=[receiver_id])
-    product = db.relationship("Shoe", backref="chats")
+    # product relationship handled by Shoe.chats backref
 
 
-
-#Post for Community Forum
+# Post for Community Forum
 class Post(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     image_filename = db.Column(db.String(255), nullable=False)
     caption = db.Column(db.Text, nullable=True)
     created_on = db.Column(db.DateTime, default=lambda: datetime.now(timezone("Asia/Singapore")))
-    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id', ondelete='CASCADE', name='fk_post_user_id'), nullable=False)
 
     author = db.relationship('User', backref='posts')
     likes = db.relationship('Like', cascade='all,delete', backref='post')
     comments = db.relationship('Comment', cascade='all,delete', backref='post')
 
 
-
-
-#Likes for Community Forum
+# Likes for Community Forum
 class Like(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
-    post_id = db.Column(db.Integer, db.ForeignKey('post.id'), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id', ondelete='CASCADE', name='fk_like_user_id'), nullable=False)
+    post_id = db.Column(db.Integer, db.ForeignKey('post.id', ondelete='CASCADE', name='fk_like_post_id'), nullable=False)
 
-    #only want to let them like max once
+    # only want to let them like max once
     __table_args__ = (db.UniqueConstraint('user_id', 'post_id', name='no_duplicate_likes_for_post'),)
 
 
-#Comment for Community Forum
+# Comment for Community Forum
 class Comment(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     text_comment = db.Column(db.Text, nullable=False)
     created_on = db.Column(db.DateTime, default=lambda: datetime.now(timezone("Asia/Singapore")))
-    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
-    post_id = db.Column(db.Integer, db.ForeignKey('post.id'), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id', ondelete='CASCADE', name='fk_comment_user_id'), nullable=False)
+    post_id = db.Column(db.Integer, db.ForeignKey('post.id', ondelete='CASCADE', name='fk_comment_post_id'), nullable=False)
 
     author = db.relationship('User', backref='comments')
+
+

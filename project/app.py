@@ -5,6 +5,10 @@ from flask_migrate import Migrate
 from flask_login import LoginManager
 from project.models import db, User
 
+from sqlalchemy import event
+from sqlalchemy.engine import Engine
+import sqlite3  # needed to check for sqlite connections
+
 def create_app(test_config=None):
     app = Flask(__name__)
 
@@ -27,6 +31,15 @@ def create_app(test_config=None):
     # Initialize extensions
     Session(app)
     db.init_app(app)
+
+    # Enable foreign key support in SQLite
+    @event.listens_for(Engine, "connect")
+    def set_sqlite_pragma(dbapi_connection, connection_record):
+        if isinstance(dbapi_connection, sqlite3.Connection):
+            cursor = dbapi_connection.cursor()
+            cursor.execute("PRAGMA foreign_keys=ON")
+            cursor.close()
+
     Migrate(app, db)
 
     # Initialize Flask-Login
