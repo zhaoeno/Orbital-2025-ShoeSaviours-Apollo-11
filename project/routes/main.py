@@ -44,7 +44,7 @@ def edit_profile():
 #Only GET method allowed
 @login_required
 def user_listings():
-    shoes = Shoe.query.filter_by(user_id=current_user.id).all()
+    shoes = db.session.query(Shoe).filter_by(user_id=current_user.id).all()
     return render_template("user_listings.html", shoes=shoes)
 
 #Now appointments only show today or later
@@ -57,7 +57,7 @@ def my_appointments():
     today = date.today()
     now = datetime.now().time()
 
-    user_bookings = Booking.query.filter(
+    user_bookings = db.session.query(Booking).filter(
         Booking.user_id == current_user.id,
         ((Booking.booking_date > today) | 
         ((Booking.booking_date == today) & (Booking.booking_time >= now)))
@@ -105,6 +105,6 @@ def cancelled():
 #Only GET method allowed
 @login_required
 def user_posts():
-    posts = Post.query.filter_by(user_id=current_user.id).all()
+    posts = db.session.query(Post).filter_by(user_id=current_user.id).all()
     return render_template("user_posts.html", posts=posts)
 
