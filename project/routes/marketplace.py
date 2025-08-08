@@ -1,13 +1,12 @@
-from flask import Blueprint, render_template, request, current_app
+from flask import Blueprint, render_template, request, jsonify
 from flask_login import login_required, current_user
 from project.models import db, Shoe, ShoeFilterHistory
 from project.machinelearning.shoerecommendar import recommend_shoes
-#from sklearn.ensemble import 
-
+# from sklearn.ensemble import 
 
 marketplace_bp = Blueprint("marketplace", __name__)
 
-#create for shoe marketplace route
+# create for shoe marketplace route
 @marketplace_bp.route("/shoe_marketplace")
 @login_required
 def shoe_marketplace():
@@ -19,21 +18,8 @@ def shoe_marketplace():
     shoe_type = request.args.get('shoe_type')
     audience = request.args.get('audience')
 
-    # Save to filter history
-    if any([price_filter, size, size_system, condition, shoe_type, audience]):
-        db.session.add(ShoeFilterHistory(
-            user_id=current_user.id,
-            price=price_filter,
-            size=float(size) if size else None,
-            size_system=size_system,
-            condition=condition,
-            shoe_type=shoe_type,
-            audience=audience
-        ))
-        db.session.commit()
-
-    #Ensure current user's listings
-    query = Shoe.query.filter(Shoe.user_id != current_user.id)
+    # Ensure current user's listings
+    query = db.session.query(Shoe).filter(Shoe.user_id != current_user.id)
 
     if price_filter:
         if price_filter == 'Below 50':
@@ -45,7 +31,7 @@ def shoe_marketplace():
         elif price_filter == 'Above 500':
             query = query.filter(Shoe.price > 500)
  
-    #Apply filters 
+    # Apply filters 
     if size:
         query = query.filter(Shoe.size == float(size))
 
@@ -68,16 +54,43 @@ def shoe_marketplace():
     history_dicts = []
     for h in raw_history:
         history_dicts.append({
-        "price": h.price,
-        "size": h.size,
-        "size_system": h.size_system,
-        "condition": h.condition,
-        "shoe_type": h.shoe_type,
-        "audience": h.audience
-    })
+            "price": h.price,
+            "size": h.size,
+            "size_system": h.size_system,
+            "condition": h.condition,
+            "shoe_type": h.shoe_type,
+            "audience": h.audience
+        })
     
     recommended = recommend_shoes(shoes, history_dicts)
     return render_template("shoe_marketplace.html", shoes=recommended, filters=request.args)
+
+
+# New POST route to save filter history
+@marketplace_bp.route("/save_filter_history", methods=["POST"])
+@login_required
+def save_filter_history():
+    data = request.get_json()
+
+    price = data.get("price")
+    size = data.get("size")
+    size_system = data.get("size_system")
+    condition = data.get("condition")
+    shoe_type = data.get("shoe_type")
+    audience = data.get("audience")
+
+    db.session.add(ShoeFilterHistory(
+        user_id=current_user.id,
+        price=price,
+        size=float(size) if size else None,
+        size_system=size_system,
+        condition=condition,
+        shoe_type=shoe_type,
+        audience=audience
+    ))
+    db.session.commit()
+
+    return jsonify({"status": "success"}), 200
 
 
 

@@ -10,7 +10,7 @@ service_bp = Blueprint("service", __name__)
 @service_bp.route("/shoe_makeover")
 @login_required
 def shoe_makeover():
-    vendors = Vendor.query.all()
+    vendors = db.session.query(Vendor).all() 
     return render_template('shoe_makeover.html', vendors=vendors)
 
 #Cleaning services for each vendor page
@@ -53,7 +53,7 @@ def book_service(vendor_id):
     slot_duration = 60
     all_slots = generate_time_slots(vendor.open_time, vendor.close_time, slot_duration)
 
-    existing_bookings = Booking.query.filter_by(vendor_id=vendor_id, booking_date=selected_date).all()
+    existing_bookings = db.session.query(Booking).filter_by(vendor_id=vendor_id, booking_date=selected_date).all()
     booked_times = []
     for b in existing_bookings:
         start_time = b.booking_time
@@ -94,9 +94,19 @@ def book_service(vendor_id):
                                        today_str=date.today().isoformat(),
                                        error="That slot was just taken. Please pick another.")
 
+        service = db.session.query(Service).filter_by(vendor_id=vendor_id, service_name=service_name).first()
+        if not service:
+            return render_template('book_service.html',
+                                   vendor=vendor,
+                                   available_slots=available_slots,
+                                   selected_date=selected_date,
+                                   service_name=service_name,
+                                   today_str=date.today().isoformat(),
+                                   error="Selected service not found.")
+
         booking = Booking(
             vendor_id=vendor_id,
-            service_id=Service.query.filter_by(vendor_id=vendor_id, service_name=service_name).first().id,
+            service_id=service.id,
             booking_date=selected_date,
             booking_time=slot_time,
             user_id=current_user.id

@@ -100,4 +100,30 @@
     <p class="text-center">No shoes found matching your filters.</p>
 {% endif %}
 
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const urlParams = new URLSearchParams(window.location.search);
+
+    // Only send POST if at least one filter is applied
+    if ([...urlParams.values()].some(val => val !== "")) {
+        const filterData = {
+            price: urlParams.get("price"),
+            size: urlParams.get("size"),
+            size_system: urlParams.get("size_system"),
+            condition: urlParams.get("condition"),
+            shoe_type: urlParams.get("shoe_type"),
+            audience: urlParams.get("audience")
+        };
+
+        fetch("{{ url_for('marketplace.save_filter_history') }}", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(filterData)
+        }).catch(e => console.error("Failed to save filter history:", e));
+    }
+});
+</script>
+
 {% endblock %}

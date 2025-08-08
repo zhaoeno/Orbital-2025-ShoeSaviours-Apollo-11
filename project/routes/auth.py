@@ -3,6 +3,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from project.helpers import apology
 from project.models import db, User
 from flask_login import login_user, logout_user, login_required, current_user
+from sqlalchemy import select
 
 auth_bp = Blueprint("auth", __name__)
 
@@ -22,11 +23,11 @@ def register():
             return apology("PLEASE FILL UP ALL BOXES!")
         
         #Check if the username is already taken
-        if User.query.filter_by(username=username).first():
+        if db.session.query(User).filter_by(username=username).first():
             return apology("Username taken :(")
         
         #Check if email is already registered
-        if User.query.filter_by(email=email).first():
+        if db.session.query(User).filter_by(email=email).first():
             return apology("Email already registered!")
         
         #Password verification 
@@ -66,7 +67,7 @@ def login():
             return apology("PLEASE FILL IN ALL BOXES!")
         
         #Check if user exists
-        user = User.query.filter_by(username=username).first()
+        user = db.session.query(User).filter_by(username=username).first()
 
         if not user:
             return apology("Account does not exist")
@@ -100,7 +101,8 @@ def change_password():
             return apology("PLEASE FILL IN ALL BOXES")
         
         #Check if user exists
-        user = User.query.filter_by(username=username).first()        
+        user = db.session.query(User).filter_by(username=username).first()
+
         if not user:
             return apology("Account does not exist")
 
@@ -126,6 +128,7 @@ def change_password():
     
     else:
         return render_template("change.html")
+
 
 
             

@@ -16,6 +16,16 @@ class User(db.Model, UserMixin):
     # Ensure that no reviews != 0 to not make users look bad 
     rating_score = db.Column(db.Float, nullable=True, default=None)
 
+    # Add cascades to child relationships to prevent orphans
+    shoes = db.relationship('Shoe', backref='user', cascade='all, delete-orphan')
+    shoe_filter_history = db.relationship('ShoeFilterHistory', backref='user', cascade='all, delete-orphan')
+    bookings = db.relationship('Booking', backref='user', cascade='all, delete-orphan')
+    posts = db.relationship('Post', backref='author', cascade='all, delete-orphan')
+    comments = db.relationship('Comment', backref='author', cascade='all, delete-orphan')
+    likes = db.relationship('Like', backref='user', cascade='all, delete-orphan')
+    sent_chats = db.relationship('Chat', foreign_keys='Chat.sender_id', backref='sender', cascade='all, delete-orphan')
+    received_chats = db.relationship('Chat', foreign_keys='Chat.receiver_id', backref='receiver', cascade='all, delete-orphan')
+
 
 # Shoe listing class
 class Shoe(db.Model):
@@ -32,7 +42,6 @@ class Shoe(db.Model):
 
     # Establish relationship between shoe listing and user
     user_id = db.Column(db.Integer, db.ForeignKey('user.id', ondelete='CASCADE', name='fk_shoe_user_id'), nullable=False)
-    user = db.relationship('User', backref='shoes')
 
     # Use backref with cascade to standardize like Post (so deleting a shoe deletes its chats)
     chats = db.relationship(
@@ -56,6 +65,7 @@ class Vendor(db.Model):
     close_time = db.Column(db.Time, nullable=False)
 
     services = db.relationship('Service', backref='vendor', cascade='all, delete-orphan')
+    bookings = db.relationship('Booking', backref='vendor', cascade='all, delete-orphan')
 
 
 class Service(db.Model):
@@ -65,6 +75,8 @@ class Service(db.Model):
     service_name = db.Column(db.String(120), nullable=False)
     price = db.Column(db.String(50), nullable=True)
 
+    bookings = db.relationship('Booking', backref='service', cascade='all, delete-orphan')
+
 
 class Booking(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -72,13 +84,8 @@ class Booking(db.Model):
     booking_time = db.Column(db.Time, nullable=False)
 
     vendor_id = db.Column(db.Integer, db.ForeignKey('vendor.id', ondelete='CASCADE', name='fk_booking_vendor_id'), nullable=False)
-    vendor = db.relationship('Vendor', backref='bookings')
-
     service_id = db.Column(db.Integer, db.ForeignKey('service.id', ondelete='CASCADE', name='fk_booking_service_id'), nullable=False)
-    service = db.relationship('Service', backref='bookings')
-
     user_id = db.Column(db.Integer, db.ForeignKey('user.id', ondelete='CASCADE', name='fk_booking_user_id'), nullable=True)
-    user = db.relationship('User', backref='bookings')
 
 
 # To train ML lol
@@ -93,8 +100,6 @@ class ShoeFilterHistory(db.Model):
     audience = db.Column(db.String(50))
     timestamp = db.Column(db.DateTime, default=lambda: datetime.now(timezone("Asia/Singapore")))
 
-    user = db.relationship('User', backref='shoe_filter_history')
-
 
 # Chat System from sheremaine
 class Chat(db.Model):
@@ -107,11 +112,6 @@ class Chat(db.Model):
     text = db.Column(db.Text, nullable=False)
     timestamp = db.Column(db.DateTime, default=lambda: datetime.now(timezone("Asia/Singapore")))
 
-    # Relationships 
-    sender = db.relationship("User", foreign_keys=[sender_id])
-    receiver = db.relationship("User", foreign_keys=[receiver_id])
-    # product relationship handled by Shoe.chats backref
-
 
 # Post for Community Forum
 class Post(db.Model):
@@ -121,7 +121,6 @@ class Post(db.Model):
     created_on = db.Column(db.DateTime, default=lambda: datetime.now(timezone("Asia/Singapore")))
     user_id = db.Column(db.Integer, db.ForeignKey('user.id', ondelete='CASCADE', name='fk_post_user_id'), nullable=False)
 
-    author = db.relationship('User', backref='posts')
     likes = db.relationship('Like', cascade='all,delete', backref='post')
     comments = db.relationship('Comment', cascade='all,delete', backref='post')
 
@@ -143,7 +142,5 @@ class Comment(db.Model):
     created_on = db.Column(db.DateTime, default=lambda: datetime.now(timezone("Asia/Singapore")))
     user_id = db.Column(db.Integer, db.ForeignKey('user.id', ondelete='CASCADE', name='fk_comment_user_id'), nullable=False)
     post_id = db.Column(db.Integer, db.ForeignKey('post.id', ondelete='CASCADE', name='fk_comment_post_id'), nullable=False)
-
-    author = db.relationship('User', backref='comments')
 
 

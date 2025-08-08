@@ -46,7 +46,7 @@ def upload_shoe():
         except Exception as e:
             return apology("Failed to Save...")
 
-        # Save to database
+        #Save to database
         new_shoe = Shoe(
             name=name,
             brand=brand,
@@ -123,6 +123,7 @@ def delete_listings(shoe_id):
         return redirect(url_for("main.user_listings"))
 
     try:
+        # Delete all chats linked to this shoe first
         db.session.execute(db.delete(Chat).where(Chat.product_id == shoe.id))
         db.session.delete(shoe)
         db.session.commit()
@@ -132,7 +133,6 @@ def delete_listings(shoe_id):
         flash(f"Error deleting listing: {str(e)}", "danger")
     
     return redirect(url_for("main.user_listings"))
-
 
 
 

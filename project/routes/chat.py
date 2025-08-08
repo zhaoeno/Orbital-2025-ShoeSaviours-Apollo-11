@@ -1,6 +1,6 @@
 from flask import Blueprint, render_template, request, redirect, url_for
 from flask_login import login_required, current_user
-from sqlalchemy import or_, and_
+from sqlalchemy import select, or_, and_, desc, asc
 from project.models import Chat, Shoe, User, db
 from project.helpers import apology, is_hate_speech
 
@@ -36,13 +36,19 @@ def chat():
         return redirect(url_for("chat.chat", product_id=product_id, seller_id=seller_id))
 
     # to see past messages as well for listing
-    messages = Chat.query.filter(
-        Chat.product_id == product_id,
-        or_(
-            and_(Chat.sender_id == current_user.id, Chat.receiver_id == seller_id),
-            and_(Chat.sender_id == seller_id, Chat.receiver_id == current_user.id)
+    messages = (
+        db.session.query(Chat)
+        .filter(
+            Chat.product_id == product_id,
+            or_(
+                and_(Chat.sender_id == current_user.id, Chat.receiver_id == seller_id),
+                and_(Chat.sender_id == seller_id, Chat.receiver_id == current_user.id),
+            ),
         )
-    ).order_by(Chat.timestamp.asc()).all()
+        .order_by(asc(Chat.timestamp))
+        .all()
+    )
+
 
     # get product and seller info to show in chat UI
     product = db.session.get(Shoe, product_id)
@@ -56,9 +62,12 @@ def chat():
 @login_required
 def my_chats():
     # get all messages where current user is sender or receiver
-    all_chats = Chat.query.filter(
-        (Chat.sender_id == current_user.id) | (Chat.receiver_id == current_user.id)
-    ).order_by(Chat.timestamp.desc()).all()
+    all_chats = (
+        db.session.query(Chat)
+        .filter(or_(Chat.sender_id == current_user.id, Chat.receiver_id == current_user.id))
+        .order_by(desc(Chat.timestamp))
+        .all()
+    )
 
     # group chat by pdt and person chatting - create dictionary (key is pdt and other_user id, value is chat)
     convo = {}
@@ -78,3 +87,4 @@ def my_chats():
         display_data[(product, other_user)] = last_sms
 
     return render_template("my_chats.html", display_data=display_data)
+
