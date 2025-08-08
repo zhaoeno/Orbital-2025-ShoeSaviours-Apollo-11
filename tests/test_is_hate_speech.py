@@ -19,11 +19,12 @@ from project.helpers import is_hate_speech
     ("You bitch MANCHILD LEAVE THIS PLATFORM", True), 
     ("Lets meet at Orchard road later!", False),
     ("You Ching chong ling long seller", True),
+    #Edge Cases for texts that are obviously not messages 
     ("", False),
     ("   ", False),
     ("...", False),
     ("123", False),
 ])
 def test_is_hate_speech(text, expected):
-    assert is_hate_speech(text) is expected, f"Expected {expected} but got {not expected} for text: {text}"
+    assert is_hate_speech(text) == expected, f"Expected {expected} but got {not expected} for text: {text}"
 

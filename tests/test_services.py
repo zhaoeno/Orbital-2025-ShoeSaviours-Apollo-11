@@ -42,7 +42,7 @@ def test_shoe_makeover_page(client, session, login_user, sample_user, sample_ven
 
     res = client.get("/shoe_makeover")
     assert res.status_code == 200
-    assert b"Test Vendor" in res.data
+    assert sample_vendor.name.encode() in res.data
 
 
 def test_vendor_info_page(client, session, login_user, sample_user, sample_vendor):
@@ -51,7 +51,7 @@ def test_vendor_info_page(client, session, login_user, sample_user, sample_vendo
 
     res = client.get(f"/vendor/{sample_vendor.id}")
     assert res.status_code == 200
-    assert b"Test Vendor" in res.data
+    assert sample_vendor.name.encode() in res.data
 
 
 def test_book_service_get(client, session, login_user, sample_user, sample_vendor, sample_service):
@@ -61,7 +61,7 @@ def test_book_service_get(client, session, login_user, sample_user, sample_vendo
     tomorrow = (date.today() + timedelta(days=1)).isoformat()
     res = client.get(f"/vendor/{sample_vendor.id}/book-service?date={tomorrow}&service_name={sample_service.service_name}")
     assert res.status_code == 200
-    assert b"Book" in res.data or b"Slot" in res.data
+    assert b"Book Now" in res.data
 
 
 def test_book_service_post(client, session, login_user, sample_user, sample_vendor, sample_service):

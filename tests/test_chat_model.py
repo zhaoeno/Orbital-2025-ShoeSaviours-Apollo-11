@@ -37,7 +37,7 @@ def test_create_chat(session, app):
         session.add(chat)
         session.commit()
 
-        chat_record = Chat.query.first()
+        chat_record = session.query(Chat).first()
         assert chat_record.product_id == shoe.id
         assert chat_record.sender_id == sender.id
         assert chat_record.receiver_id == receiver.id

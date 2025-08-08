@@ -14,7 +14,7 @@ def test_upload_shoe(client, login_user, sample_user, session):
     login_user(sample_user)
     dummy_image = (io.BytesIO(b"fake image bytes"), "test.jpg")
     data = {
-        'name': 'Test Shoe',
+        'name': 'Air Jordan',
         'brand': 'Nike',
         'price': '100',
         'size': '9',
@@ -26,7 +26,7 @@ def test_upload_shoe(client, login_user, sample_user, session):
     }
     response = client.post('/upload_shoe', data=data, content_type='multipart/form-data', follow_redirects=False)
     assert response.status_code == 302
-    shoe = session.query(Shoe).filter_by(name="Test Shoe", brand="Nike").first()
+    shoe = session.query(Shoe).filter_by(name="Air Jordan", brand="Nike").first()
     assert shoe is not None
     assert shoe.user_id == sample_user.id
 
@@ -34,7 +34,7 @@ def test_upload_shoe_missing_fields(client, login_user, sample_user):
     login_user(sample_user)
     dummy_image = (io.BytesIO(b"fake image bytes"), "test.jpg")
     data = {
-        'name': 'Test Shoe',
+        'name': 'Air Jordan',
         'brand': 'Nike',
         'price': '100',
         'size_system': 'US',
@@ -49,7 +49,7 @@ def test_upload_shoe_missing_fields(client, login_user, sample_user):
 def test_upload_shoe_no_image(client, login_user, sample_user):
     login_user(sample_user)
     data = {
-        'name': 'Test Shoe',
+        'name': 'Air Jordan',
         'brand': 'Nike',
         'price': '100',
         'size': '9',
@@ -65,7 +65,7 @@ def test_upload_shoe_no_image(client, login_user, sample_user):
 def test_upload_shoe_invalid_file_type(client, login_user, sample_user):
     login_user(sample_user)
     data = {
-        'name': 'Test Shoe',
+        'name': 'Air Jordan',
         'brand': 'Nike',
         'price': '100',
         'size': '9',
@@ -82,8 +82,8 @@ def test_upload_shoe_invalid_file_type(client, login_user, sample_user):
 def test_edit_listings(client, login_user, sample_user, session):
     login_user(sample_user)
     shoe = Shoe(
-        name="Old Shoe",
-        brand="Adidas",
+        name="Old Camel Boots",
+        brand="Clarks",
         price=50,
         size=8.5,
         size_system="US",
@@ -97,7 +97,7 @@ def test_edit_listings(client, login_user, sample_user, session):
     session.commit()
     dummy_image = (io.BytesIO(b"new fake image bytes"), "new_image.jpg")
     data = {
-        'name': 'Updated Shoe',
+        'name': 'Nice New Boots',
         'brand': 'Adidas',
         'price': '75',
         'size': '9',
@@ -110,7 +110,7 @@ def test_edit_listings(client, login_user, sample_user, session):
     response = client.post(f'/edit_listings/{shoe.id}', data=data, content_type='multipart/form-data', follow_redirects=False)
     assert response.status_code == 302
     updated_shoe = session.get(Shoe, shoe.id)
-    assert updated_shoe.name == 'Updated Shoe'
+    assert updated_shoe.name == 'Nice New Boots'
     assert updated_shoe.price == 75.0
     assert updated_shoe.size == 9.0
     assert updated_shoe.condition == 'New'
@@ -118,7 +118,7 @@ def test_edit_listings(client, login_user, sample_user, session):
 def test_delete_listings(client, login_user, sample_user, session):
     login_user(sample_user)
     shoe = Shoe(
-        name="Delete Shoe",
+        name="Deleted Puma",
         brand="Puma",
         price=60,
         size=10,
