@@ -26,7 +26,7 @@ def test_send_message(client, session, login_user):
 
 
     #simulate post request  
-    response = client.post("/chat?product_id=3&seller_id=2", data={"message": "When to meet?"}, follow_redirects=True)
+    response = client.post("/chat?product_id=3&other_user_id=2", data={"message": "When to meet?"}, follow_redirects=True)
 
     #test to make sure request success, message saved and the content correct in database 
     assert response.status_code == 200
@@ -60,7 +60,7 @@ def test_chat_history(client, session, login_user):
     login_user(sender)
 
     #test that successful load and messages sent will appear
-    response = client.get("/chat?product_id=3&seller_id=2")
+    response = client.get("/chat?product_id=3&other_user_id=2")
     assert response.status_code == 200
     assert b"Hi!!" in response.data
     assert b"Hi!!!" in response.data 

@@ -26,6 +26,12 @@ def edit_profile():
         current_user.bio = request.form.get('bio')
 
         file = request.files.get('profile_pic')
+
+        if file and file.filename != "":
+            if not allowed_file(file.filename):
+                flash("Please upload an image file (png, jpg, jpeg, gif).", "danger")
+                return redirect(url_for("main.edit_profile"))
+            
         if file and allowed_file(file.filename):
             filename = secure_filename(file.filename)
             upload_folder = current_app.config.get('UPLOAD_FOLDER', 'static/profile_pics')

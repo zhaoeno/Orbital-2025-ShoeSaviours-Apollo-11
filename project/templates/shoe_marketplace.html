@@ -91,7 +91,7 @@
             <p class="card-text mb-1"><strong>For:</strong> {{ shoe.audience }}</p>
         </div>
         <div class="card-footer text-center py-1 px-2">
-            <a href = "{{ url_for('chat.chat', product_id=shoe.id, seller_id=shoe.user_id)}}" class = "btn btn-success">Contact Seller</a>
+            <a href = "{{ url_for('chat.chat', product_id=shoe.id, other_user_id=shoe.user_id)}}" class = "btn btn-success">Contact Seller</a>
         </div>
     </div>
     {% endfor %}

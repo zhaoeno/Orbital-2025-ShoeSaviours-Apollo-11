@@ -10,9 +10,9 @@ chat_bp = Blueprint("chat", __name__)
 @chat_bp.route("/chat", methods=["GET", "POST"])
 @login_required
 def chat():
-    # get the product and seller id from URL
+    # get the product and other user id from URL
     product_id = request.args.get("product_id", type=int)
-    seller_id = request.args.get("seller_id", type=int)
+    other_user_id = request.args.get("other_user_id", type=int)
 
     # if user sends a new message
     if request.method == "POST":
@@ -25,7 +25,7 @@ def chat():
         new_message = Chat(
             product_id=product_id,
             sender_id=current_user.id,
-            receiver_id=seller_id,
+            receiver_id=other_user_id,
             text=message,
         )
 
@@ -33,7 +33,7 @@ def chat():
         db.session.commit()
 
         # redirect to same chat page to refresh and clear form
-        return redirect(url_for("chat.chat", product_id=product_id, seller_id=seller_id))
+        return redirect(url_for("chat.chat", product_id=product_id, other_user_id=other_user_id))
 
     # to see past messages as well for listing
     messages = (
@@ -41,8 +41,8 @@ def chat():
         .filter(
             Chat.product_id == product_id,
             or_(
-                and_(Chat.sender_id == current_user.id, Chat.receiver_id == seller_id),
-                and_(Chat.sender_id == seller_id, Chat.receiver_id == current_user.id),
+                and_(Chat.sender_id == current_user.id, Chat.receiver_id == other_user_id),
+                and_(Chat.sender_id == other_user_id, Chat.receiver_id == current_user.id),
             ),
         )
         .order_by(asc(Chat.timestamp))
@@ -50,11 +50,11 @@ def chat():
     )
 
 
-    # get product and seller info to show in chat UI
+    # get product and other user info to show in chat UI
     product = db.session.get(Shoe, product_id)
-    seller = db.session.get(User, seller_id)
+    other_user = db.session.get(User, other_user_id)
 
-    return render_template("chat.html", product=product, seller=seller, messages=messages)
+    return render_template("chat.html", product=product, other_user=other_user, messages=messages)
 
 
 # my chat function
