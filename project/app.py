@@ -7,7 +7,7 @@ from project.models import db, User
 
 from sqlalchemy import event
 from sqlalchemy.engine import Engine
-import sqlite3  # needed to check for sqlite connections
+import sqlite3  
 
 def create_app(test_config=None):
     app = Flask(__name__)
@@ -28,7 +28,7 @@ def create_app(test_config=None):
     if test_config:
         app.config.update(test_config)
 
-    # Initialize extensions
+    # Initialise extensions
     Session(app)
     db.init_app(app)
 
@@ -42,7 +42,7 @@ def create_app(test_config=None):
 
     Migrate(app, db)
 
-    # Initialize Flask-Login
+    # Initialise Flask-Login
     login_manager = LoginManager()
     login_manager.login_view = "auth.login"
     login_manager.init_app(app)

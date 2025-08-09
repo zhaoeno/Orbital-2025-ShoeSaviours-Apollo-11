@@ -6,11 +6,11 @@ from project.machinelearning.shoerecommendar import recommend_shoes
 
 marketplace_bp = Blueprint("marketplace", __name__)
 
-# create for shoe marketplace route
+#Shoe Marketplace Route (Only GET Request here)
 @marketplace_bp.route("/shoe_marketplace")
 @login_required
 def shoe_marketplace():
-    # Get filters from query string
+    #Retrieve all filters 
     price_filter = request.args.get('price')
     size = request.args.get('size')
     size_system = request.args.get('size_system')
@@ -18,7 +18,7 @@ def shoe_marketplace():
     shoe_type = request.args.get('shoe_type')
     audience = request.args.get('audience')
 
-    # Ensure current user's listings
+    #Show users current listings 
     query = db.session.query(Shoe).filter(Shoe.user_id != current_user.id)
 
     if price_filter:
@@ -32,20 +32,17 @@ def shoe_marketplace():
             query = query.filter(Shoe.price > 500)
  
     # Apply filters 
-    if size:
-        query = query.filter(Shoe.size == float(size))
+    filters = {
+        Shoe.size: float(size) if size else None,
+        Shoe.size_system: size_system,
+        Shoe.condition: condition,
+        Shoe.shoe_type: shoe_type,
+        Shoe.audience: audience
+    }
 
-    if size_system:
-        query = query.filter(Shoe.size_system == size_system)
-
-    if condition:
-        query = query.filter(Shoe.condition == condition)
-
-    if shoe_type:
-        query = query.filter(Shoe.shoe_type == shoe_type)
-
-    if audience:
-        query = query.filter(Shoe.audience == audience)
+    for field, value in filters.items():
+        if value is not None:
+            query = query.filter(field == value)
 
     shoes = query.all()
 
@@ -66,7 +63,7 @@ def shoe_marketplace():
     return render_template("shoe_marketplace.html", shoes=recommended, filters=request.args)
 
 
-# New POST route to save filter history
+# New POST route to save filter history instead of modfying DB with GET
 @marketplace_bp.route("/save_filter_history", methods=["POST"])
 @login_required
 def save_filter_history():

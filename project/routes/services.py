@@ -6,14 +6,16 @@ from datetime import datetime, date, timedelta
 
 service_bp = Blueprint("service", __name__)
 
-##Functions for shoemakeover
+# Shoe Makeover Page 
 @service_bp.route("/shoe_makeover")
 @login_required
 def shoe_makeover():
     vendors = db.session.query(Vendor).all() 
     return render_template('shoe_makeover.html', vendors=vendors)
 
-#Cleaning services for each vendor page
+# For each vendor, there will be 2 service types, cleaning or design
+# Based on what button person clicks, it will direct them to different pages 
+# (One page for cleaning, another page for design)
 @service_bp.route('/vendor/<int:vendor_id>')
 @login_required
 def vendor_info(vendor_id):
@@ -23,7 +25,7 @@ def vendor_info(vendor_id):
         abort(404)
     return render_template('vendor_info.html', vendor=vendor, section=section)
 
-#Booking Route after 
+# Booking Route after 
 @service_bp.route('/vendor/<int:vendor_id>/book-service', methods=['GET', 'POST'])
 @login_required
 def book_service(vendor_id):
@@ -32,24 +34,27 @@ def book_service(vendor_id):
         abort(404)
     tomorrow = date.today() + timedelta(days=1)
 
+    # Booking submission
     if request.method == 'POST':
         selected_date_str = request.form.get('date')
         service_name = request.form.get('service_name')
+    # When page reload (user changes date selected on booking page)
     else:
         selected_date_str = request.args.get('date')
         service_name = request.args.get('service_name')
 
-    #Make it into date object 
+    # It forces users to only book dates from tomorrow onwards
     try:
-        selected_date = datetime.strptime(selected_date_str, "%Y-%m-%d").date() if selected_date_str else date.today()
-    except ValueError:
+        # If selected_date_str is None or invalid, fallback to tomorrow
+        selected_date = datetime.strptime(selected_date_str, "%Y-%m-%d").date() if selected_date_str else tomorrow
+    except (ValueError, TypeError):
         selected_date = tomorrow
 
-    #Prevent past dates 
+    # Prevent past dates 
     if selected_date < tomorrow:
         selected_date = tomorrow
 
-    #Generate the booking slots
+    # Generate the booking slots
     slot_duration = 60
     all_slots = generate_time_slots(vendor.open_time, vendor.close_time, slot_duration)
 
@@ -60,6 +65,7 @@ def book_service(vendor_id):
         end_time = (datetime.combine(selected_date, start_time) + timedelta(minutes=slot_duration)).time()
         booked_times.append((start_time, end_time))
 
+    # Calculate available slots
     available_slots = []
     for start, end in all_slots:
         overlap = False
@@ -70,6 +76,7 @@ def book_service(vendor_id):
         if not overlap:
             available_slots.append((start, end))
 
+    # Handle Booking submission by POST 
     if request.method == 'POST':
         slot_time_str = request.form.get('slot_time')
         if not slot_time_str or not service_name:
@@ -78,7 +85,7 @@ def book_service(vendor_id):
                                    available_slots=available_slots,
                                    selected_date=selected_date,
                                    service_name=service_name,
-                                   today_str=date.today().isoformat(),
+                                   tomorrow_str=tomorrow.isoformat(),
                                    error="Please select both a service and time slot.")
 
         slot_time = datetime.strptime(slot_time_str, "%H:%M").time()
@@ -91,7 +98,7 @@ def book_service(vendor_id):
                                        available_slots=available_slots,
                                        selected_date=selected_date,
                                        service_name=service_name,
-                                       today_str=date.today().isoformat(),
+                                       tomorrow_str=tomorrow.isoformat(),
                                        error="That slot was just taken. Please pick another.")
 
         service = db.session.query(Service).filter_by(vendor_id=vendor_id, service_name=service_name).first()
@@ -101,9 +108,10 @@ def book_service(vendor_id):
                                    available_slots=available_slots,
                                    selected_date=selected_date,
                                    service_name=service_name,
-                                   today_str=date.today().isoformat(),
+                                   tomorrow_str=tomorrow.isoformat(),
                                    error="Selected service not found.")
 
+        # Create new booking
         booking = Booking(
             vendor_id=vendor_id,
             service_id=service.id,
@@ -114,6 +122,7 @@ def book_service(vendor_id):
         db.session.add(booking)
         db.session.commit()
 
+        # Generate Google Calendar Link 
         gcal_link = generate_googlecal_link(
             booking_date=selected_date,
             booking_time=slot_time,
@@ -123,6 +132,7 @@ def book_service(vendor_id):
             service_name=service_name
         )
 
+        # Thank you page after booking 
         return render_template(
             'thankyou.html',
             vendor=vendor,
@@ -132,12 +142,13 @@ def book_service(vendor_id):
             gcal_link=gcal_link
         )
 
+    # Initial Booking page load 
     return render_template(
         'book_service.html',
         vendor=vendor,
         available_slots=available_slots,
         selected_date=selected_date,
         service_name=service_name,
-        tomorrow_str= tomorrow.isoformat()
+        tomorrow_str=tomorrow.isoformat()
     )
 

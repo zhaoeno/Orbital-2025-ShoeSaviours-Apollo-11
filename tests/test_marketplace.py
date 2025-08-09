@@ -2,6 +2,7 @@ import pytest
 from werkzeug.security import generate_password_hash
 from project.models import User, Shoe, ShoeFilterHistory
 
+#Fixtures for sample and other 
 @pytest.fixture
 def sample_user(session):
     user = User(
@@ -24,7 +25,7 @@ def other_user(session):
     session.commit()
     return user
 
-# Shoe posted by other_user
+#Shoe posted by other user
 @pytest.fixture
 def nike_shoe(session, other_user):
     shoe = Shoe(
@@ -43,7 +44,7 @@ def nike_shoe(session, other_user):
     session.commit()
     return shoe
 
-# Shoe posted by this user 
+#Shoe posted by this user 
 @pytest.fixture
 def louboutin_shoe(session, sample_user):
     shoe = Shoe(
@@ -62,21 +63,23 @@ def louboutin_shoe(session, sample_user):
     session.commit()
     return shoe
 
-# Check if can see 
+# Check if user can see other users' listings
+# Check if the shoe that fits filter is shown
 def test_marketplace_filters(client, login_user, sample_user, nike_shoe):
     login_user(sample_user)
     response = client.get('/shoe_marketplace?price=Below 500&size=9&size_system=US')
     assert response.status_code == 200
     assert nike_shoe.name.encode() in response.data
 
-# Check if there is nothing 
+# Check if user cannot check its own listing 
+# Check if there are no shoes with this filter
 def test_marketplace_no_match(client, login_user, sample_user, nike_shoe):
     login_user(sample_user)
     response = client.get('/shoe_marketplace?price=Below 50')
     assert response.status_code == 200
     assert nike_shoe.name.encode() not in response.data
 
-# Check if own shoe posted not here 
+# Check if own shoe is not shown in their marketplace 
 def test_excludes_own_shoes(client, login_user, sample_user, louboutin_shoe):
     login_user(sample_user)
     response = client.get('/shoe_marketplace')
@@ -84,7 +87,7 @@ def test_excludes_own_shoes(client, login_user, sample_user, louboutin_shoe):
     assert louboutin_shoe.name.encode() not in response.data
 
 # Check if POST work 
-# Complete filter 
+# Complete filter (filter with everything)
 def test_save_filter_history(client, login_user, sample_user, session):
     login_user(sample_user)
     user_filters = {
@@ -109,32 +112,7 @@ def test_save_filter_history(client, login_user, sample_user, session):
     assert history.shoe_type == user_filters.get("shoe_type")
     assert history.audience == user_filters.get("audience")
 
-# Incomplete filter 
-def test_save_filter_history(client, login_user, sample_user, session):
-    login_user(sample_user)
-    user_filters = {
-        "price": "Below 500",
-        "size": "9",
-        "size_system": "US",
-        "condition": "New",
-        "shoe_type": "Sneakers",
-        "audience": "Men"
-    }
-    response = client.post('/save_filter_history', json=user_filters)
-    assert response.status_code == 200
-    assert response.json["status"] == "success"
-
-    history = session.query(ShoeFilterHistory).filter_by(user_id=sample_user.id).first()
-    assert history is not None
-
-    assert history.price == user_filters.get("price")
-    assert history.size == float(user_filters.get("size"))
-    assert history.size_system == user_filters.get("size_system")
-    assert history.condition == user_filters.get("condition")
-    assert history.shoe_type == user_filters.get("shoe_type")
-    assert history.audience == user_filters.get("audience")
-
-
+#Check if system can work for incomplete filters
 def test_save_filter_history_incomplete(client, login_user, sample_user, session):
     login_user(sample_user)
     

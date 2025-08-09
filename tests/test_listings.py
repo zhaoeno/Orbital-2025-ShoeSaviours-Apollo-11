@@ -2,6 +2,7 @@ import io
 import pytest
 from project.models import Shoe, User
 
+#pytest fixtures
 @pytest.fixture
 def sample_user(session):
     user = User(username="tester", email="tester@example.com", password_hash="hash")
@@ -10,6 +11,8 @@ def sample_user(session):
     session.commit()
     return user
 
+
+##Uploading shoe test 
 def test_upload_shoe(client, login_user, sample_user, session):
     login_user(sample_user)
     dummy_image = (io.BytesIO(b"fake image bytes"), "test.jpg")
@@ -30,6 +33,7 @@ def test_upload_shoe(client, login_user, sample_user, session):
     assert shoe is not None
     assert shoe.user_id == sample_user.id
 
+#Edge Case: Missing fields 
 def test_upload_shoe_missing_fields(client, login_user, sample_user):
     login_user(sample_user)
     dummy_image = (io.BytesIO(b"fake image bytes"), "test.jpg")
@@ -46,6 +50,7 @@ def test_upload_shoe_missing_fields(client, login_user, sample_user):
     assert response.status_code == 200
     assert b"Please fill all fields." in response.data
 
+#Edge case no image 
 def test_upload_shoe_no_image(client, login_user, sample_user):
     login_user(sample_user)
     data = {
@@ -62,6 +67,7 @@ def test_upload_shoe_no_image(client, login_user, sample_user):
     assert response.status_code == 200
     assert b"Please upload an image." in response.data
 
+#Edge Case: Invalid file type 
 def test_upload_shoe_invalid_file_type(client, login_user, sample_user):
     login_user(sample_user)
     data = {
@@ -79,6 +85,8 @@ def test_upload_shoe_invalid_file_type(client, login_user, sample_user):
     assert response.status_code == 200
     assert b"File type not allowed" in response.data
 
+
+#Edit Listing 
 def test_edit_listings(client, login_user, sample_user, session):
     login_user(sample_user)
     shoe = Shoe(

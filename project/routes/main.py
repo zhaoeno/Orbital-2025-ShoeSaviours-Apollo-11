@@ -8,16 +8,19 @@ from datetime import datetime, date, timedelta
 
 main_bp = Blueprint("main", __name__)
 
+#Homepage route
 @main_bp.route("/")
 def homepage():
     return render_template("homepage.html")
 
+#Profile Route 
 @main_bp.route("/profile")
 @login_required
 def profile():
     user = current_user
     return render_template("profile.html", user=user)
 
+#Edit Profile Route 
 @main_bp.route("/edit_profile", methods=["GET", "POST"])
 @login_required
 def edit_profile():
@@ -45,9 +48,8 @@ def edit_profile():
 
     return render_template("edit_profile.html")
 
-##Shoe listing for users
+##User shoe listing routes
 @main_bp.route("/user_listings")
-#Only GET method allowed
 @login_required
 def user_listings():
     shoes = db.session.query(Shoe).filter_by(user_id=current_user.id).all()
@@ -101,6 +103,7 @@ def cancel_booking(booking_id):
 
     return redirect(url_for('main.cancelled'))
 
+#Cancel Booking Route 
 @main_bp.route('/cancelled')
 @login_required
 def cancelled():

@@ -11,7 +11,7 @@ listings_bp = Blueprint("listings", __name__)
 @listings_bp.route("/upload_shoe", methods=["GET", "POST"])
 @login_required
 def upload_shoe():
-    #POST request
+    #POST request for users to upload shoes 
     if request.method == "POST":
         name = request.form.get("name")
         brand = request.form.get("brand")
@@ -65,10 +65,11 @@ def upload_shoe():
         flash("Shoe listed successfully!", "success")
         return redirect(url_for("marketplace.shoe_marketplace"))
 
-    #Get request
+    #Get request for users to access this route
     return render_template("upload_shoe.html")
 
 
+#Edit Listings
 @listings_bp.route("/edit_listings/<int:shoe_id>", methods=["GET", "POST"])
 @login_required
 def edit_listings(shoe_id):
@@ -76,11 +77,11 @@ def edit_listings(shoe_id):
     if not shoe:
         abort(404)
 
-    #Check if user have access
+    #Check if only user can edit their own shoe listing
     if shoe.user_id != current_user.id:
         return apology("You are not authorized to edit this listing.", "danger")
 
-    #Edit listing by POST
+    #Edit listing by POST request 
     if request.method == "POST":
         shoe.name = request.form.get("name")
         shoe.brand = request.form.get("brand")
@@ -108,9 +109,11 @@ def edit_listings(shoe_id):
         flash("Listing updated successfully!", "success")
         return redirect(url_for("main.user_listings"))
 
-    # If GET
+    # Else, GET request to access this route
     return render_template("edit_listings.html", shoe=shoe)
 
+
+#Delete listing route
 @listings_bp.route("/delete_listings/<int:shoe_id>", methods=["POST"])
 @login_required
 def delete_listings(shoe_id):

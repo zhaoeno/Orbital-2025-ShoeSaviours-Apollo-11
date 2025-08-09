@@ -1,6 +1,7 @@
 import pytest
 from project.machinelearning.shoerecommendar import recommend_shoes
 
+#Make a SampleShoe class
 class SampleShoe:
     def __init__(self, price, size, size_system, condition, shoe_type, audience):
         self.price = price
@@ -27,6 +28,7 @@ class SampleShoe:
         return (f"TestShoe(price={self.price}, size={self.size}, size_system='{self.size_system}', "
                 f"condition='{self.condition}', shoe_type='{self.shoe_type}', audience='{self.audience}')")
 
+#Define list of shoes
 @pytest.fixture
 def shoes():
     return [
@@ -121,7 +123,7 @@ def _shoe_matches_filters(shoe, filters):
             return True
     return False
 
-#Run the sam test 3 times but for differnet person 
+#Run the same test 3 times but for different person with different filters  
 @pytest.mark.parametrize("filters", ["filters_person1", "filters_person2", "filters_person3"])
 def test_recommend_shoes(shoes, request, filters):
     filters_data = request.getfixturevalue(filters)
@@ -131,10 +133,12 @@ def test_recommend_shoes(shoes, request, filters):
     for shoe in recommended:
         assert _shoe_matches_filters(shoe, filters_data), f"Shoe {shoe} does not match"
 
+#Edge Case: User with no history 
 def test_no_history_returns_first_k(shoes):
     recommended = recommend_shoes(shoes, [], top_k=5)
     assert recommended == shoes[:5], "Without any filter history, should return first k shoes"
 
+#No shoes in the database
 def test_empty_shoes_returns_empty():
     recommended = recommend_shoes([], [], top_k=5)
     assert recommended == [], "Without any shoes, should return empty list"

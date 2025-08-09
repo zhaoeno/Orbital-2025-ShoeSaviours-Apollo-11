@@ -23,8 +23,10 @@
         <h1>shoeSaviours!</h1>
     </div>
 
+    <!--Ribbon to help users navigate shoeSaviours -->
     <nav class="navbar navbar-expand-md navbar-light bg-light border">
         <div class="container-fluid">
+            <!-- Homepage icon-->
             <a class="navbar-brand" href="{{ url_for('main.homepage') }}">
                 <img src="{{ url_for('static', filename='images/home.png') }}" alt="Home" style="height: 40px;">
             </a>
@@ -33,6 +35,7 @@
                 <span class="navbar-toggler-icon"></span>
             </button>
 
+            <!--Ribbon looks different user log did not log in! -->
             <div class="collapse navbar-collapse" id="navbarContent">
                 {% if current_user.is_authenticated %}
                 <ul class="navbar-nav ms-auto mt-2">
@@ -94,7 +97,7 @@
     {% endwith %}
 
 
-
+    <!--For other hmtl pages to extend -->
     <main class="container py-5 text-center">
         {% block main %}{% endblock %}
     </main>

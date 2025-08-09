@@ -2,6 +2,7 @@ import pytest
 from project.models import User
 from werkzeug.security import check_password_hash, generate_password_hash
 
+#Make pytest fixtures 
 @pytest.fixture
 def new_user():
     return {
@@ -29,7 +30,7 @@ def logged_in_user(client, session, new_user):
     yield client
 
 
-
+#Testing for register 
 def test_register_get(client):
     res = client.get("/register")
     assert res.status_code == 200
@@ -45,12 +46,12 @@ def test_register_success(client, session, new_user):
     assert user.email == new_user["email"]
     assert check_password_hash(user.password_hash, new_user["password"])
 
-#Edge Case: Missing Fields 
+#Edge Case for Register: Missing Fields 
 def test_register_missing_fields(client):
     res = client.post("/register", data={"username": ""})
     assert b"PLEASE FILL UP ALL BOXES!" in res.data
 
-#Edge Case: Username taken 
+#Edge Case for Register: Username taken 
 def test_register_username_taken(client, session, new_user):
     user = User(
         username=new_user["username"],
@@ -63,7 +64,7 @@ def test_register_username_taken(client, session, new_user):
     res = client.post("/register", data=new_user)
     assert b"Username taken" in res.data
 
-#Edge Case: Email Taken 
+#Edge Case Register: Email Taken 
 def test_register_email_taken(client, session, new_user):
     user = User(
         username="otheruser",
@@ -76,6 +77,8 @@ def test_register_email_taken(client, session, new_user):
     res = client.post("/register", data=new_user)
     assert b"Email already registered!" in res.data
 
+
+#Testing for Login
 def test_login_get(client):
     res = client.get("/login")
     assert res.status_code == 200
@@ -98,7 +101,7 @@ def test_login_success(client, session, new_user):
     assert res.status_code == 200
     assert b"Logout" in res.data or b"Profile" in res.data
 
-#Edge Case
+#Edge Case for Login: Wrong Password 
 def test_login_wrong_password(client, session, new_user):
     user = User(
         username=new_user["username"],
@@ -114,12 +117,15 @@ def test_login_wrong_password(client, session, new_user):
     })
     assert b"Wrong password" in res.data
 
+
+#Logout
 def test_logout(logged_in_user):
     res = logged_in_user.get("/logout", follow_redirects=True)
     assert res.status_code == 200
     assert b"Register" in res.data
 
 
+#Changing Password 
 def test_changepassword_get(client):
     res = client.get("/change")
     assert res.status_code == 200
@@ -146,6 +152,7 @@ def test_changepassword_success(client, session, new_user):
     updated_user = session.query(User).filter_by(username=new_user["username"]).first()
     assert check_password_hash(updated_user.password_hash, "NewPass1!")
 
+#Edge Case for Change Password 
 def test_changepassword_mismatch(client, session, new_user):
     user = User(
         username=new_user["username"],
@@ -162,7 +169,7 @@ def test_changepassword_mismatch(client, session, new_user):
     })
     assert b"Password does not match confirmation" in res.data
 
-#Edge Case no users 
+#Edge Case Change Password for some account that does not exist
 def test_change_user_not_found(client):
     res = client.post("/change", data={
         "username": "ghost",

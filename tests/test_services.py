@@ -3,6 +3,7 @@ from datetime import datetime, timedelta, time, date
 from project.models import Vendor, Service, Booking, User
 from project.models import db
 
+#Sample fixturess
 @pytest.fixture
 def sample_vendor(session):
     vendor = Vendor(
@@ -35,7 +36,7 @@ def sample_user(session):
     session.commit()
     return user
 
-
+#Test if can open shoe makeover page
 def test_shoe_makeover_page(client, session, login_user, sample_user, sample_vendor):
     login_user(sample_user)
     session.commit()
@@ -44,16 +45,25 @@ def test_shoe_makeover_page(client, session, login_user, sample_user, sample_ven
     assert res.status_code == 200
     assert sample_vendor.name.encode() in res.data
 
-
-def test_vendor_info_page(client, session, login_user, sample_user, sample_vendor):
+#Test if can open the vendor page  (default cleaning) 
+def test_vendor_info_page_default(client, session, login_user, sample_user, sample_vendor):
     login_user(sample_user)
     session.commit()
 
     res = client.get(f"/vendor/{sample_vendor.id}")
     assert res.status_code == 200
-    assert sample_vendor.name.encode() in res.data
+    assert b"cleaning" in res.data
 
+#Test if can open if i manually click on other sections like design 
+def test_vendor_info_page_design_section(client, session, login_user, sample_user, sample_vendor):
+    login_user(sample_user)
+    session.commit()
 
+    res = client.get(f"/vendor/{sample_vendor.id}?section=design")
+    assert res.status_code == 200
+    assert b"design" in res.data
+
+#test if login user can access the booking page for vendor adn service
 def test_book_service_get(client, session, login_user, sample_user, sample_vendor, sample_service):
     login_user(sample_user)
     session.commit()
@@ -63,7 +73,7 @@ def test_book_service_get(client, session, login_user, sample_user, sample_vendo
     assert res.status_code == 200
     assert b"Book Now" in res.data
 
-
+#Test if user book service via post request 
 def test_book_service_post(client, session, login_user, sample_user, sample_vendor, sample_service):
     login_user(sample_user)
     session.commit()
@@ -87,7 +97,7 @@ def test_book_service_post(client, session, login_user, sample_user, sample_vend
     assert booking.booking_time == slot_time
     assert booking.booking_date == tomorrow
 
-
+#check if slot is gone after I booked 
 def test_slot_disappears_after_booking(client, session, login_user, sample_user, sample_vendor, sample_service):
     login_user(sample_user)
     session.commit()
