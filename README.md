@@ -15,8 +15,8 @@ Level of achievement: Apollo 11
 ### Relevant Links
 - [ReadMe (Google Doc)](https://docs.google.com/document/d/1BX6SxtEuGy-gq01vRL0Di_94j5qeb0pBzSLW3ZiFl04/edit?usp=sharing)
 - [Project Log](https://docs.google.com/spreadsheets/d/1SylCj2RqDog2czfmgzP_iPLygGsm1DOwqJDhblFyAVE/edit?usp=sharing)
-- [Project Video](https://drive.google.com/file/d/1ZV9VJAixYbcr0Qc2kysAYtthirRWyF6Z/view?usp=drive_link)
-- [Project Poster](https://docs.google.com/presentation/d/1D0z-ApeZXJTDRRIr16X_yP2dJLbYUt4PwVGe8Ave6bU/edit?usp=sharing)
+- [Project Video](https://drive.google.com/file/d/1XRTTyHPVwbyXAJuK0g9byKkR4xMzkEL7/view?usp=drive_link)
+- [Project Poster](https://drive.google.com/file/d/16Zx2De60LdRbI42UQH9WYELbGGloeBb4/view?usp=drive_link)
 
 
 
@@ -29,76 +29,68 @@ In Singapore, there are many thrift stores selling second-hand clothing and bags
 Our project aims to create a platform for people to be able to source for second-hand shoes easily according to their taste and preferences, revamp and restyle their current shoes and communicate with other shoe lovers. 
 
 #### Target Audience
-- People who are looking for an CONVENIENT place to buy/sell their shoes
-- People looking to REVAMP their shoes (through eg shoe makeovers)
-- People keen to be INVOLVED in sustainability efforts
-- People who wish to CONNECT with like-minded shoe-lover and environmental lovers
+Our target audience are people who are:
+- looking for an CONVENIENT place to buy/sell their shoes
+- looking to REVAMP their shoes 
+- keen to be INVOLVED in sustainability efforts
+- Interested in CONNECTING with like-minded shoe-lover and environmental lovers
 
 
 
 ### Features of the System
 Our web app is an all-in-one platform for all services for sustainable shoe fashion community-building. Below are the key features:
 
-#### Shoe Makeover Service
-- Users can send their worn-out or second-hand shoes for:
-   - Cleaning
-   - Refurbishing (e.g. sole repairs, leather care)
-   - Customisation (e.g. repainting, charm addition)
-- Users can search for makeover services or individual shoe service providers
-- Users can book slots for shoe makeover services 
-
 #### Second-Hand Shoe Listings
-Simple interface for users to sell second-hand shoes
-- Sellers can specify shoe details such as:
-  - Size, style, colour and brand
-- Listing include image uploads and brief descriptions
+We have created an interface for users to view and sell second-hand shoes. To list their shoes, sellers can specify shoe details such as: shoe name, brand, price, size, size system, condition of shoe, shoe types, intended for and shoe image. Sellers can also include an image of their shoes and upload brief descriptions for the listing. 
 
 #### Search and Recommendation System
-System for users to search for second-hand shoes and get updated recommendations for their shoes
-- Users can search for shoes using filters based on:
-  - Size, style, colour and brand
-- A basic machine learning model may recommend shoes based on user behaviour and preferences.
+Our search and recommendation system was built for users to get updated recommendations based on their preference indicated by the options they chose when filtering for shoes. This is done via a machine learning model which would recommend users shoes based on their behaviour and preferences.
+
+#### Shoe Makeover Service
+Through the vendors listed in our shoe makeover service page, users can send their worn-out or second-hand shoes for cleaning and design by booking an appointment with them through our web app. For vendors who wish to join our program, we have also included an option for them to directly contact us. 
+  
+#### Sync of Googgle Calendar for booking of shoe makeover services
+In our web app, users are able to book an appointment with the vendors through selecting the date and time. These details are stored into our backend system and their booked dates and times are reflected in their account. To better aid in the booking process, we synced this data to Google Calendar, which users would most likely use more often in real life. From there, they can set their notification reminders accordingly. 
 
 #### Buyer-Seller Chat System
-In-built chat system for buyers and sellers to interact
-- Chat allows buyers and sellers to:
-  - Ask questions about listings
-  - Discuss delivery options or payment methods
-
-#### 5 Star-Rating System
-- Buyers and sellers can rate each other after transactions.
-- Ratings are based on communication, delivery time, and product satisfaction.
-- Ratings help build credibility and trust in the community.
-
-#### Content Moderation System
-- Forum posts and chat messages are scanned for inappropriate language.
-- Inappropriate content is flagged and automatically removed
-- Repeat offenders will be blocked from using platform
+We created an in-built chat system for buyers and sellers to interact with one another. This chat would allow buyers to ask seller questions about listings and discuss delivery options or payment methods for their listing of interest. 
 
 #### Community Forum
-- Users can
-  - Share photos, tips, and stories related to shoe sustainability.
-  - Engage in discussions or ask questions.
+We are creating a community forum where users can share photos, tips, and stories related to shoe sustainability. In this forum, users will also be able to engage in discussions or ask questions.
+  
+#### Content Moderation System
+We are building a content moderation system which will scan forum posts and chat messages to check for inappropriate language. Inappropriate content will be flagged and automatically removed from viewing
 
 
 ### System Design 
 #### Frontend
-- **React**: Builds a responsive and interactive user interface using JavaScript
-- **HTML & CSS**: Used alongside React for page structure and styling
-- **Jinja2**: Flask’s templating engine for server-side rendering of HTML (e.g., using `{% extends %}` and `{{ variable }}`)
+- HTML & CSS: Defines structure and style of web pages 
+- Javascript (JS): Adds interactivity and dynamic behaviour (Eg: Chat & Booking)
+- Bootstrap: HTML, CSS and JS library to make responsive UI and UX components
+- Jinja2: Flask’s templating engine used to generate dynamic html on the server using Python logic and syntax ({% for service in design_services %}, {{% extends layout.html %}})
+
 
 #### Backend:
-- **Flask** (Python): Handles API routing, business logic, and communication with the database
+- Python: Core programming language for logic and ML
+- Flask: Web framework to handle routing, page rendering and REST APIs
+- Flask-Login: Handles user authentication
+- Flask-Session: Store user session data securely
+- Flask-Migrate: Manages database schema migration/changes with Alembic
+- Werkzeug: Security and hashing 
+
 
 #### Database
-- **SQLite3**: Lightweight, file-based relational database system for storing user data, listings, and transactions
-
-#### Utilities
-- **Werkzeug**: Provides secure password hashing for user authentication
-- **Flask-Session**: Maintains user login sessions securely
+- SQLite: Lightweight relational database
+- SQLAlchemy: Object Relational Mapper (ORM) for interaction with SQLite database via python classes rather than raw SQLqueries
+- Alembic: Used via Flask-Migrate to handle database migrations when models change 
 
 #### Machine Learning
-- **scikit-learn**: Powers the recommendation system 
+- scikit-learn: Library with commonly used ML algorithms (Eg: Nearest Neighbours)
+- NumPy: Used for vector operations for ML
+
+
+#### Testing
+- Pytest: Simple testing framework for Python to conduct unit and integration testing
 
 
 ### Development Plan
@@ -109,7 +101,7 @@ Refer to section on “Formulation of project idea”
 #### Outline of Tech stack (DONE)
 Refer to section on “System Design”
 
-#### Development plan:
+#### Development plan: (DONE)
 **Stage 1:** [Milestone 1]
 - Login, Sign-up
 - Error handling 
@@ -121,7 +113,8 @@ Refer to section on “System Design”
 
 **Stage 3:** [Milestone 2]
 - Buyer-seller chat system
-- 5 Star-Rating system
+- Machine Learning with filter system
+- Sync to Google Calendar 
 
 **Stage 4:** [Milestone 3]
 - Content Moderation System
